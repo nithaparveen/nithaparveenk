@@ -1,83 +1,105 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_web/main.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class ContactSection extends StatelessWidget {
   const ContactSection({super.key});
 
+  Future<void> _launch(String url) async {
+    final uri = Uri.parse(url);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final isDesktop = MediaQuery.of(context).size.width > kDesktopWidth;
-    
+    final width = MediaQuery.of(context).size.width;
+    final isDesktop = width > kDesktopWidth;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text('Get In Touch', style: Theme.of(context).textTheme.headlineMedium),
-        const Divider(color: kAccentColor, thickness: 3, endIndent: 250),
-        const SizedBox(height: 40),
-        
-        Container(
-          constraints: const BoxConstraints(maxWidth: 800),
-          child: Text(
-            'I\'m currently open to new opportunities and collaborations. Feel free to connect with me on LinkedIn or shoot me an email! I will respond within 24 hours.',
-            style: Theme.of(context).textTheme.bodyLarge,
-          ),
-        ),
-        
-        const SizedBox(height: 50),
-        
-        // Classic, centrally aligned contact details
+      children: [
+        Text('Get in Touch', style: Theme.of(context).textTheme.headlineMedium),
+        const Divider(color: kAccentColor, thickness: 3, endIndent: 200),
+        const SizedBox(height: 16),
+        Text('I\'m currently open to new opportunities and collaborations. Feel free to reach out!'),
+        const SizedBox(height: 20),
         Wrap(
-          spacing: isDesktop ? 50 : 20,
-          runSpacing: 30,
-          alignment: isDesktop ? WrapAlignment.start : WrapAlignment.center,
-          children: const [
-            _ContactDetail(
+          spacing: isDesktop ? 48 : 24,
+          runSpacing: 16,
+          children: [
+            _ContactTile(
               icon: FontAwesomeIcons.envelope,
-              label: 'Email Address',
-              value: 'hello@nithaparveen.dev',
+              title: 'Email',
+              value: 'parveennitha@gmail.com',
+              onTap: () => _launch('mailto:parveennitha@gmail.com'),
             ),
-            _ContactDetail(
+            _ContactTile(
               icon: FontAwesomeIcons.linkedin,
-              label: 'LinkedIn',
-              value: '/in/nithaparveen-dev',
+              title: 'LinkedIn',
+              value: '/in/nithaparveenk',
+              onTap: () => _launch('https://www.linkedin.com/in/nithaparveenk/'),
             ),
-            _ContactDetail(
+            _ContactTile(
               icon: FontAwesomeIcons.github,
-              label: 'GitHub',
+              title: 'GitHub',
               value: '@nithaparveen',
+              onTap: () => _launch('https://github.com/nithaparveen'),
             ),
           ],
-        ),
+        )
       ],
     );
   }
 }
 
-class _ContactDetail extends StatelessWidget {
+class _ContactTile extends StatelessWidget {
   final IconData icon;
-  final String label;
+  final String title;
   final String value;
-
-  const _ContactDetail({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
+  final VoidCallback onTap;
+  const _ContactTile({required this.icon, required this.title, required this.value, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return InkWell(
+      onTap: onTap,
+      child: SizedBox(
+        width: 260,
+        child: Card(
+  color: const Color(0xFF1A1A1A),
+  elevation: 2,
+  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+  child: Padding(
+    padding: const EdgeInsets.all(14.0),
+    child: Row(
       children: [
-        FaIcon(icon, size: 30, color: kPrimaryColor),
-        const SizedBox(height: 10),
-        Text(label,
-            style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                fontWeight: FontWeight.bold, color: kPrimaryColor)),
-        const SizedBox(height: 5),
-        Text(value, style: Theme.of(context).textTheme.bodyMedium),
+        FaIcon(icon, color: kPrimaryColor, size: 20),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, color: Colors.white)),
+              const SizedBox(height: 4),
+              Text(
+                value,
+                style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                      color: Colors.white70,
+                    ),
+              ),
+            ],
+          ),
+        )
       ],
+    ),
+  ),
+),
+      ),q
     );
   }
 }

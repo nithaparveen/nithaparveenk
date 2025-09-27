@@ -6,84 +6,102 @@ class ProjectsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDesktop = MediaQuery.of(context).size.width > kDesktopWidth;
-    
+    final width = MediaQuery.of(context).size.width;
+    final isDesktop = width > kDesktopWidth;
+    final isTablet = width > kTabletWidth && width <= kDesktopWidth;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
+      children: [
         Text('Featured Projects', style: Theme.of(context).textTheme.headlineMedium),
-        const Divider(color: kAccentColor, thickness: 3, endIndent: 250),
-        const SizedBox(height: 40),
-        
+        const Divider(color: kAccentColor, thickness: 3, endIndent: 200),
+        const SizedBox(height: 20),
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: isDesktop ? 3 : 1,
-            crossAxisSpacing: 30,
-            mainAxisSpacing: 30,
-            childAspectRatio: isDesktop ? 1.0 : 1.5, // Adjust card height
+          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: isDesktop ? 420 : (isTablet ? 360 : 600),
+            crossAxisSpacing: 20,
+            mainAxisSpacing: 20,
+            childAspectRatio: isDesktop ? 1.1 : 1.4,
           ),
           itemCount: 3,
           itemBuilder: (context, index) {
-            return _ProjectCard(
-              title: 'Project ${index + 1}: E-Commerce Redesign',
+            return ProjectCard(
+              title: 'Project ${index + 1}',
+              subtitle: 'E-Commerce Redesign',
               description:
-                  'A responsive e-commerce application using Flutter, focusing on a clean checkout flow and Riverpod state management. Achieved a 25% faster load time.',
+                  'A responsive e-commerce app built with Flutter. Focus on checkout flow and Riverpod state management.',
               tags: const ['Flutter', 'Riverpod', 'Web'],
             );
           },
-        ),
+        )
       ],
     );
   }
 }
 
-class _ProjectCard extends StatelessWidget {
+class ProjectCard extends StatelessWidget {
   final String title;
+  final String subtitle;
   final String description;
   final List<String> tags;
-
-  const _ProjectCard({
-    required this.title,
-    required this.description,
-    required this.tags,
-  });
+  const ProjectCard({required this.title, required this.subtitle, required this.description, required this.tags});
 
   @override
   Widget build(BuildContext context) {
     return Card(
-      elevation: 5,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      child: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(title,
-                style: Theme.of(context).textTheme.bodyLarge!.copyWith(
-                    fontWeight: FontWeight.bold, color: kPrimaryColor)),
-            const SizedBox(height: 10),
-            Text(description, style: Theme.of(context).textTheme.bodyMedium),
-            const Spacer(),
-            Wrap(
-              spacing: 8.0,
-              runSpacing: 4.0,
-              children: tags.map((tag) => Chip(
-                label: Text(tag, style: const TextStyle(fontSize: 12)),
-                backgroundColor: kAccentColor.withOpacity(0.2),
-                labelStyle: const TextStyle(color: kPrimaryColor),
-              )).toList(),
-            ),
-            const SizedBox(height: 10),
-            TextButton.icon(
-              onPressed: () {},
-              icon: const Icon(Icons.link, size: 18, color: kPrimaryColor),
-              label: Text('View Project / GitHub', style: TextStyle(color: kPrimaryColor)),
-            )
-          ],
+  color: const Color(0xFF1A1A1A),
+  elevation: 3,
+  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+  child: Padding(
+    padding: const EdgeInsets.all(16.0),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title,
+            style: Theme.of(context).textTheme.bodyLarge!.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: kPrimaryColor,
+                )),
+        const SizedBox(height: 6),
+        Text(subtitle,
+            style: Theme.of(context).textTheme.bodyMedium!
+                .copyWith(color: Colors.white70)),
+        const SizedBox(height: 12),
+        Text(description,
+            style: Theme.of(context).textTheme.bodyMedium!
+                .copyWith(color: Colors.white70)),
+        const Spacer(),
+        Wrap(
+          spacing: 8,
+          children: tags
+              .map(
+                (t) => Chip(
+                  backgroundColor: kAccentColor.withOpacity(0.2),
+                  label: Text(
+                    t,
+                    style: TextStyle(color: kPrimaryColor),
+                  ),
+                ),
+              )
+              .toList(),
         ),
-      ),
-    );
+        const SizedBox(height: 8),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton(
+            onPressed: () {},
+            style: TextButton.styleFrom(
+              foregroundColor: kPrimaryColor,
+            ),
+            child: const Text('View Project'),
+          ),
+        )
+      ],
+    ),
+  ),
+);
+
   }
 }
