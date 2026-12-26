@@ -17,17 +17,23 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: portfolio
     steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          channel: stable
-          cache: true
-      - run: flutter pub get
-      - run: flutter build web --release --base-href /nithaparveenk/
-      - uses: actions/upload-pages-artifact@v3
+          node-version: 26
+          cache: npm
+          cache-dependency-path: portfolio/package-lock.json
+      - run: npm ci
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_BASE_PATH: /nithaparveenk
+      - uses: actions/upload-pages-artifact@v5
         with:
-          path: build/web
+          path: portfolio/out
 
   deploy:
     needs: build
@@ -37,4 +43,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
