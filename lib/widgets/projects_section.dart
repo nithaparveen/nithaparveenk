@@ -1,107 +1,178 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_web/main.dart';
 
-class ProjectsSection extends StatelessWidget {
-  const ProjectsSection({super.key});
+class ProjectSection extends StatelessWidget {
+  const ProjectSection({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    final isDesktop = width > kDesktopWidth;
-    final isTablet = width > kTabletWidth && width <= kDesktopWidth;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Featured Projects', style: Theme.of(context).textTheme.headlineMedium),
-        const Divider(color: kAccentColor, thickness: 3, endIndent: 200),
+        Text(
+          'Key Projects',
+          style: Theme.of(context).textTheme.headlineMedium,
+        ),
+        const Divider(color: kImageAccent, thickness: 1.5, height: 20, endIndent: 200),
         const SizedBox(height: 20),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-            maxCrossAxisExtent: isDesktop ? 420 : (isTablet ? 360 : 600),
-            crossAxisSpacing: 20,
-            mainAxisSpacing: 20,
-            childAspectRatio: isDesktop ? 1.1 : 1.4,
-          ),
-          itemCount: 3,
-          itemBuilder: (context, index) {
-            return ProjectCard(
-              title: 'Project ${index + 1}',
-              subtitle: 'E-Commerce Redesign',
+
+        const ProjectGroup(
+          company: 'Luminar TechnoHub',
+          projects: [
+            ProjectEntry(
+              name: 'DIGIBANK',
               description:
-                  'A responsive e-commerce app built with Flutter. Focus on checkout flow and Riverpod state management.',
-              tags: const ['Flutter', 'Riverpod', 'Web'],
-            );
-          },
-        )
+                  'A modern banking application clone offering balance overview, transaction tracking, and REST API integration using Provider for state management.',
+            ),
+            ProjectEntry(
+              name: 'PLACEMENT ASSISTANCE APP',
+              description:
+                  'A role-based platform connecting companies, students, and admins — enabling job postings, student applications, and admin dashboards.',
+            ),
+            ProjectEntry(
+              name: 'SOCIAL MEDIA APPLICATION',
+              description:
+                  'A full-featured social app with post sharing, likes, and comment functionalities built with Flutter and Firebase.',
+            ),
+          ],
+        ),
+        const EntrySeparator(),
+        const ProjectGroup(
+          company: 'Spiderworks Technologies Pvt Ltd',
+          projects: [
+            ProjectEntry(
+              name: 'OMNISELL CRM / M&G CRM / Fasttrack CRM',
+              description:
+                  'CRM suite for lead management, notifications, and team tracking — enhancing client engagement and sales productivity.',
+            ),
+            ProjectEntry(
+              name: 'PROJECT PORTAL',
+              description:
+                  'A complete employee management and project tracking system with task listings, attendance, and dashboards.',
+            ),
+            ProjectEntry(
+              name: 'DESAIHOMES CRM',
+              description:
+                  'Advanced CRM with lead assignment, follow-up automation, WhatsApp integration, and detailed reports.',
+            ),
+            ProjectEntry(
+              name: 'PITTAPPILLIL',
+              description:
+                  'Internal barcode and stock tracking app for managing product data within the company ecosystem.',
+            ),
+          ],
+        ),
+        const EntrySeparator(),
+        const ProjectGroup(
+          company: 'UPC Group',
+          projects: [
+            ProjectEntry(
+              name: 'UPCTONER',
+              description:
+                  'E-commerce application integrated with Shopify backend, optimized for smooth checkout and responsive design.',
+            ),
+            ProjectEntry(
+              name: 'ARIZONE',
+              description:
+                  'Custom-built Flutter e-commerce platform designed for scalability and high performance.',
+            ),
+            ProjectEntry(
+              name: 'HRM (Ongoing)',
+              description:
+                  'In-house Human Resource Management system with attendance tracking, leave management, and task modules.',
+            ),
+          ],
+        ),
       ],
     );
   }
 }
 
-class ProjectCard extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final String description;
-  final List<String> tags;
-  const ProjectCard({required this.title, required this.subtitle, required this.description, required this.tags});
+// --- Project Group Widget ---
+class ProjectGroup extends StatelessWidget {
+  final String company;
+  final List<ProjectEntry> projects;
+  const ProjectGroup({
+    required this.company,
+    required this.projects,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-  color: const Color(0xFF1A1A1A),
-  elevation: 3,
-  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-  child: Padding(
-    padding: const EdgeInsets.all(16.0),
-    child: Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title,
-            style: Theme.of(context).textTheme.bodyLarge!.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: kPrimaryColor,
-                )),
-        const SizedBox(height: 6),
-        Text(subtitle,
-            style: Theme.of(context).textTheme.bodyMedium!
-                .copyWith(color: Colors.white70)),
-        const SizedBox(height: 12),
-        Text(description,
-            style: Theme.of(context).textTheme.bodyMedium!
-                .copyWith(color: Colors.white70)),
-        const Spacer(),
-        Wrap(
-          spacing: 8,
-          children: tags
-              .map(
-                (t) => Chip(
-                  backgroundColor: kAccentColor.withOpacity(0.2),
-                  label: Text(
-                    t,
-                    style: TextStyle(color: kPrimaryColor),
-                  ),
-                ),
-              )
-              .toList(),
+        Text(
+          company,
+          style: Theme.of(context).textTheme.titleLarge!.copyWith(
+                color: kImageAccent,
+                fontWeight: FontWeight.bold,
+              ),
         ),
-        const SizedBox(height: 8),
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton(
-            onPressed: () {},
-            style: TextButton.styleFrom(
-              foregroundColor: kPrimaryColor,
-            ),
-            child: const Text('View Project'),
-          ),
-        )
+        const SizedBox(height: 10),
+        Column(children: projects),
       ],
-    ),
-  ),
-);
+    );
+  }
+}
 
+// --- Project Entry Widget ---
+class ProjectEntry extends StatelessWidget {
+  final String name;
+  final String description;
+  const ProjectEntry({
+    required this.name,
+    required this.description,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6.0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 6.0, right: 8.0),
+            child: Icon(Icons.circle, size: 6, color: kImageAccent),
+          ),
+          Expanded(
+            child: RichText(
+              text: TextSpan(
+                style: Theme.of(context).textTheme.bodyMedium!.copyWith(height: 1.6),
+                children: [
+                  TextSpan(
+                    text: '$name: ',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: kPrimaryText,
+                    ),
+                  ),
+                  TextSpan(text: description),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+// --- NEW WIDGET: Separator for Experience Entries ---
+class EntrySeparator extends StatelessWidget {
+  const EntrySeparator({super.key});
+  
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 30),
+      child: Divider(
+        color: kImageAccent.withOpacity(0.3), // Subtle gold line
+        thickness: 0.5,
+        height: 1,
+      ),
+    );
   }
 }

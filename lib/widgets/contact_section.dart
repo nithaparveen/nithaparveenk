@@ -22,10 +22,13 @@ class ContactSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Get in Touch', style: Theme.of(context).textTheme.headlineMedium),
-        const Divider(color: kAccentColor, thickness: 3, endIndent: 200),
+        // Use a simple, thin line below the heading
+        const Divider(color: kImageAccent, thickness: 1.5, height: 20, endIndent: 200), 
         const SizedBox(height: 16),
-        Text('I\'m currently open to new opportunities and collaborations. Feel free to reach out!'),
-        const SizedBox(height: 20),
+        Text(
+          'I\'m currently open to new opportunities and collaborations. Feel free to reach out!',
+          style: Theme.of(context).textTheme.bodyLarge!.copyWith(color: kSecondaryText),
+        ),const SizedBox(height: 30),
         Wrap(
           spacing: isDesktop ? 48 : 24,
           runSpacing: 16,
@@ -56,7 +59,7 @@ class ContactSection extends StatelessWidget {
 }
 
 class _ContactTile extends StatelessWidget {
-  final IconData icon;
+  final FaIconData icon;
   final String title;
   final String value;
   final VoidCallback onTap;
@@ -67,39 +70,48 @@ class _ContactTile extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: SizedBox(
-        width: 260,
-        child: Card(
-  color: const Color(0xFF1A1A1A),
-  elevation: 2,
-  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-  child: Padding(
-    padding: const EdgeInsets.all(14.0),
-    child: Row(
-      children: [
-        FaIcon(icon, color: kPrimaryColor, size: 20),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.bold, color: Colors.white)),
-              const SizedBox(height: 4),
-              Text(
-                value,
-                style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                      color: Colors.white70,
-                    ),
-              ),
-            ],
+        width: 270,
+        // Use a very dark card with a subtle gold border
+        child: Container(
+          decoration: BoxDecoration(
+            color: const Color(0xFF151515), // Very dark gray for tile background
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(color: kImageAccent.withOpacity(0.5), width: 1.0), // Subtle gold border
           ),
-        )
-      ],
-    ),
-  ),
-),
-      ),q
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Row(
+              children: [
+                // Icon in Gold accent color
+                FaIcon(icon, color: kImageAccent, size: 24),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title, 
+                        style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: kImageAccent, // Gold title
+                          letterSpacing: 1.0,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        value, 
+                        style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                          color: kSecondaryText.withOpacity(0.8),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -5,14 +5,16 @@ import 'package:flutter_web/widgets/about_section.dart';
 import 'package:flutter_web/widgets/projects_section.dart';
 import 'package:flutter_web/widgets/experience_section.dart';
 import 'package:flutter_web/widgets/contact_section.dart';
+import 'package:flutter_web/widgets/projects_section.dart';
 
 void main() {
   runApp(const PortfolioApp());
 }
 
-const Color kPrimaryColor   = Color(0xFFa5907b); // Warm medium brown (from wall tone)
-const Color kAccentColor    = Color(0xFF50311b); // Softer highlight from skin tone
-const Color kBackgroundColor = Color(0xFF0b090c); // Black background
+const Color kImageAccent = Color(0xFFC7A2A2);    // Muted, elegant gold/brass accent
+const Color kPrimaryText = Color(0xFFFFFFFF);    // Pure White for high contrast
+const Color kSecondaryText = Color(0xFFE0E0E0);  // Off-white for body text
+const Color kBackgroundColor = Color(0xFF000000); 
 
 
 const double kDesktopWidth = 1000;
@@ -28,33 +30,37 @@ class PortfolioApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         scaffoldBackgroundColor: kBackgroundColor,
-        primaryColor: kPrimaryColor,
-        // Using a modern, clean font like 'Fira Code' for a developer feel
+        primaryColor: kImageAccent, // Gold is the new accent
+        brightness: Brightness.dark, // Ensure all default dark-mode colors are used
+
+        // --- TYPOGRAPHY: SERIF HEADINGS, SANS-SERIF BODY ---
         textTheme: TextTheme(
-          displayLarge: GoogleFonts.shantellSans(
-            fontSize: 52,
+          // Use Playfair Display (Serif) for main title and section headings
+          displayLarge: GoogleFonts.playfairDisplay(
+            fontSize: 64,
             fontWeight: FontWeight.bold,
-            color: kAccentColor,
+            color: kPrimaryText, // White
           ),
-          headlineMedium: GoogleFonts.shantellSans(
-            fontSize: 24,
-            fontWeight: FontWeight.w600,
-            color: kPrimaryColor,
+          headlineMedium: GoogleFonts.playfairDisplay(
+            fontSize: 32,
+            fontWeight: FontWeight.w500,
+            color: kImageAccent, // Gold accent for section titles
           ),
-          bodyLarge: GoogleFonts.shantellSans(
+          // Use Poppins (clean Sans-Serif) for body text
+          bodyLarge: GoogleFonts.poppins(
             fontSize: 16,
-            color: kAccentColor,
+            color: kSecondaryText,
           ),
-          bodyMedium: GoogleFonts.shantellSans(
+          bodyMedium: GoogleFonts.poppins(
             fontSize: 14,
-            color: kAccentColor,
+            color: kSecondaryText,
           ),
         ),
-        // Global button style for a minimalist look
+        // Global button style
         textButtonTheme: TextButtonThemeData(
           style: TextButton.styleFrom(
-            foregroundColor: kAccentColor,
-            textStyle: GoogleFonts.firaCode(fontSize: 14),
+            foregroundColor: kImageAccent,
+            textStyle: GoogleFonts.poppins(fontSize: 14),
           ),
         ),
       ),
@@ -102,8 +108,9 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: EdgeInsets.symmetric(horizontal: isDesktop ? 120 : 24),
           child: AppBar(
             backgroundColor: kBackgroundColor,
+            forceMaterialTransparency: true,
             elevation: 0,
-            title: Image.asset("assets/images/glasses-svgrepo-com.png", height: 55,width: 55,color: Color(0xFFa5907b),),
+            title: Image.asset("assets/images/glasses-svgrepo-com.png", height: 55,width: 55,color: Color(0xFFC7A2A2),),
             actions: isDesktop
                 ? [
                     _NavButton(label: 'About', onTap: () => scrollTo(aboutKey)),
@@ -115,7 +122,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       label: 'Experience',
                       onTap: () => scrollTo(experienceKey),
                     ),
-                    // _NavButton(label: 'Projects', onTap: () => scrollTo(projectsKey)),
+                    _NavButton(label: 'Projects', onTap: () => scrollTo(projectsKey)),
                     _NavButton(
                       label: 'Contact',
                       onTap: () => scrollTo(contactKey),
@@ -135,12 +142,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 padding: EdgeInsets.zero,
                 children: [
                   DrawerHeader(
-                    decoration: const BoxDecoration(color: kPrimaryColor),
+                    decoration: const BoxDecoration(color: kPrimaryText),
                     child: Text(
                       'Navigation',
                       style: Theme.of(
                         context,
-                      ).textTheme.headlineMedium!.copyWith(color: kAccentColor),
+                      ).textTheme.headlineMedium!.copyWith(color: kBackgroundColor),
                     ),
                   ),
                   ListTile(
@@ -191,7 +198,7 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 const HeroSection(),
                 SectionWrapper(key: aboutKey, child: const AboutSection()),
-                // SectionWrapper(key: projectsKey, child: const ProjectsSection()),
+                SectionWrapper(key: projectsKey, child: const ProjectSection()),
                 SectionWrapper(
                   key: experienceKey,
                   child: const ExperienceSection(),
@@ -223,7 +230,7 @@ class GeometricBackground extends StatelessWidget {
           opacity: 0.1,
           child: Text(
             '</>',
-            style: GoogleFonts.firaCode(fontSize: 400, color: kPrimaryColor),
+            style: GoogleFonts.firaCode(fontSize: 400, color: kPrimaryText),
           ),
         ),
       ),
@@ -242,10 +249,10 @@ class _ThemeToggle extends StatelessWidget {
       height: 24,
       margin: const EdgeInsets.only(right: 12),
       decoration: BoxDecoration(
-        border: Border.all(color: kAccentColor, width: 1.5),
+        border: Border.all(color: kImageAccent, width: 1.5),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Icon(Icons.wb_sunny_outlined, size: 16, color: kAccentColor),
+      child: Icon(Icons.wb_sunny_outlined, size: 16, color: kImageAccent),
     );
   }
 }
@@ -278,7 +285,7 @@ class _NavButtonState extends State<_NavButton> {
               widget.label,
               style: Theme.of(context).textTheme.bodyMedium!.copyWith(
                 fontWeight: FontWeight.bold,
-                color: kAccentColor,
+                color: kImageAccent,
               ),
             ),
             // Subtle underline animation on hover
@@ -286,7 +293,7 @@ class _NavButtonState extends State<_NavButton> {
               duration: const Duration(milliseconds: 200),
               height: 2,
               width: _isHovering ? 20 : 0,
-              color: kPrimaryColor,
+              color: kPrimaryText,
             ),
           ],
         ),
@@ -343,47 +350,47 @@ class _HeroText extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // The main title uses the elegant Playfair Display
         Text(
           'Mobile Application \nDeveloper',
-          style: GoogleFonts.sourceCodePro(
-            // Using a different font for the name
-            fontSize: 56,
-            fontWeight: FontWeight.bold,
-            color: kAccentColor,
+          style: Theme.of(context).textTheme.displayLarge!.copyWith(
+            fontSize: 52,
+            height: 1.1,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         Text(
-          'HI, MY NAME IS',
+          'HI, I AM',
           style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-            color: kAccentColor.withOpacity(0.6),
-            letterSpacing: 1,
+            color: kImageAccent.withOpacity(0.8), // Gold for highlight
+            letterSpacing: 2,
+            fontWeight: FontWeight.bold,
           ),
         ),
         const SizedBox(height: 8),
         Text(
           'Nitha Parveen',
-          style: Theme.of(
-            context,
-          ).textTheme.headlineMedium!.copyWith(color: kPrimaryColor),
+          style: Theme.of(context).textTheme.headlineMedium!.copyWith(
+            color: kImageAccent,
+            fontSize: 36,
+          ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 500),
           child: Text(
-            'I\'M A FLUTTER DEVELOPER SPECIALIZING IN BUILDING EXCEPTIONAL DIGITAL EXPERIENCES FOR MOBILE PLATFORMS.',
+            'Specialize in building exceptional cross-platform digital experiences using Flutter and Dart. Focused on delivering clean code, effective API integration, and strong user-centric designs.',
             style: Theme.of(context).textTheme.bodyLarge!.copyWith(
-              height: 1.5,
-              color: kAccentColor.withOpacity(0.8),
+              height: 1.6,
+              color: kSecondaryText,
             ),
           ),
         ),
-        // const SizedBox(height: 32),
-        // _GetInTouchButton(),
       ],
     );
   }
 }
+
 
 class _GetInTouchButton extends StatelessWidget {
   @override
@@ -391,8 +398,8 @@ class _GetInTouchButton extends StatelessWidget {
     return OutlinedButton(
       onPressed: () {},
       style: OutlinedButton.styleFrom(
-        foregroundColor: kPrimaryColor,
-        side: const BorderSide(color: kPrimaryColor, width: 2),
+        foregroundColor: kPrimaryText,
+        side: const BorderSide(color: kPrimaryText, width: 2),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
       ),
@@ -424,7 +431,7 @@ class _HeroIllustration extends StatelessWidget {
       constraints: BoxConstraints(maxWidth: isMobile ? 300 : 400),
       margin: EdgeInsets.only(top: isMobile ? 0 : 40),
       decoration: BoxDecoration(
-        border: Border.all(color: kPrimaryColor.withOpacity(0.6), width: 1),
+        border: Border.all(color: kPrimaryText.withOpacity(0.6), width: 1),
         borderRadius: BorderRadius.circular(4),
       ),
       padding: const EdgeInsets.all(20),
@@ -462,23 +469,19 @@ class SectionWrapper extends StatelessWidget {
   }
 }
 
-// --- Footer (Updated) ---
-
 class Footer extends StatelessWidget {
   const Footer({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: kAccentColor,
+      color: const Color(0xFF111111), // Very dark gray for subtle contrast with black background
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       child: Center(
         child: Text(
           '© 2025 Nitha Parveen. Built with Flutter.',
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium!.copyWith(color: Colors.white70),
+          style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: kSecondaryText),
         ),
       ),
     );
