@@ -12,7 +12,7 @@ export const TIMEZONE = "Asia/Dubai";
 /** Where the site is published: link previews need the full address. */
 export const SITE = "https://nithaparveen.github.io";
 export const EMAIL = "parveennitha@gmail.com";
-/** The one accent, for the page and the plates: the rose of the first portfolio (#C7A2A2), turned up until it reads on bone and on black. */
+/** The red that the plates share. The colours of the page are in theme.ts. */
 export const ACCENT = "#D0574A";
 
 export const LINKS = [
@@ -20,6 +20,8 @@ export const LINKS = [
   { label: "GitHub", href: "https://github.com/nithaparveen" },
   { label: "Email", href: `mailto:${EMAIL}` },
 ];
+/** The button beside the email address. */
+export const COFFEE = { label: "Buy me a coffee", href: "https://buymeacoffee.com/nithaparveen" };
 
 /* ------------------------------------------------------------------ plates */
 

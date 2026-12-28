@@ -36,9 +36,11 @@ Add an entry to `PROJECTS` in `src/content/site.ts`, in the place where it shoul
 - `text`, `tech`, `scale`, `link` and `highlights` are optional. The project page shows the ones that are filled in.
 - The figures and names on the plates are placeholders. Keep real ones out of them.
 
-## Changing the accent
+## Changing the colours
 
-`ACCENT` in `src/content/site.ts` colours the page and the plates. It is also the focus ring, so keep it at 3:1 or more against `#E6E0D3`.
+`src/content/theme.ts` holds every colour of the page: the light half, the dark half, and the paper of the globe. The plates keep their own colours, listed with each project; `ACCENT` in `src/content/site.ts` is the red they share.
+
+Two files carry the colours as well and are changed by hand: `src/app/icon.svg` and the share image, `src/app/opengraph-image.jpg`.
 
 ## Variants
 

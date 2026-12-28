@@ -2,16 +2,16 @@ import Lenis from "lenis";
 import { useLayoutEffect } from "react";
 import type { Mode } from "@/lib/mode";
 import { PLATES } from "@/content/site";
+import { THEME } from "@/content/theme";
 import { START } from "@/scene/plane";
 import { S, measure, on, updateProgress } from "@/scene/state";
 import { ScrollTrigger, SplitText, gsap } from "./gsap";
 import { setLenis } from "./scroll";
 
-const DAY = { "--bg": [230, 224, 211], "--fg": [14, 13, 11], "--muted": [102, 96, 85] };
-const NIGHT = { "--bg": [11, 10, 9], "--fg": [233, 228, 216], "--muted": [140, 134, 122] };
-type Var = keyof typeof DAY;
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const FADES = (["bg", "fg", "muted", "accent"] as const).map((name) => ({ name: `--${name}`, day: rgb(THEME.day[name]), night: rgb(THEME.night[name]) }));
 
-/** Day to night: only the three root colours change. */
+/** Day to night: only the four root colours change. */
 function themePainter() {
   const root = document.documentElement, meta = document.querySelector('meta[name="theme-color"]');
   let last = -1;
@@ -19,11 +19,11 @@ function themePainter() {
     const t = Math.round(S.theme * 256) / 256;
     if (t === last) return;
     last = t;
-    for (const name of Object.keys(DAY) as Var[]) root.style.setProperty(name, `rgb(${DAY[name].map((d, i) => Math.round(d + (NIGHT[name][i] - d) * t)).join(" ")})`);
+    for (const { name, day, night } of FADES) root.style.setProperty(name, `rgb(${day.map((d, i) => Math.round(d + (night[i] - d) * t)).join(" ")})`);
     root.style.setProperty("--night", String(t));
-    meta?.setAttribute("content", t > 0.5 ? "#0B0A09" : "#E6E0D3");
+    meta?.setAttribute("content", t > 0.5 ? THEME.night.bg : THEME.day.bg);
   };
-  const clear = () => { for (const name of [...Object.keys(DAY), "--night"]) root.style.removeProperty(name); };
+  const clear = () => { for (const name of [...FADES.map((f) => f.name), "--night"]) root.style.removeProperty(name); };
   return { paint, clear };
 }
 

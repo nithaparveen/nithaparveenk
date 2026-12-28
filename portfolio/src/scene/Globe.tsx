@@ -8,6 +8,7 @@ import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { PER, PLATES } from "@/content/site";
+import { THEME } from "@/content/theme";
 import { COLS, ROWS } from "@/plates/paint";
 import { PX, PY, STEP, cellAt, mod, nearest } from "./plane";
 import { S, emit, updateProgress } from "./state";
@@ -219,7 +220,7 @@ function Atlas({ atlas }: { atlas: HTMLCanvasElement }) {
     const v3 = (hex: string) => { const c = new THREE.Color(); c.setStyle(hex, THREE.NoColorSpace); return new THREE.Vector3(c.r, c.g, c.b); };
     const U = {
       uOffset: { value: new THREE.Vector2() }, uKappa: { value: 1 / 15 }, uPointer: { value: new THREE.Vector4(0, 0, 0, 1.7) }, uDeal: { value: 0 }, uOpen: { value: new THREE.Vector3() },
-      uDay: { value: v3("#F4F0E8") }, uNight: { value: v3("#181613") }, uRimDay: { value: v3("#CDC6B6") }, uRimNight: { value: v3("#5E584D") }, uInk: { value: v3("#0E0D0B") },
+      uDay: { value: v3(THEME.globe.day) }, uNight: { value: v3(THEME.globe.night) }, uRimDay: { value: v3(THEME.globe.rimDay) }, uRimNight: { value: v3(THEME.globe.rimNight) }, uInk: { value: v3(THEME.day.fg) },
       uKey: { value: new THREE.Vector3(-0.45, 0.75, 0.5).normalize() }, uBack: { value: new THREE.Vector3(-0.17, 0.78, -0.6).normalize() },
       uTheme: { value: 0 }, uAtlas: { value: texture }, uVel: { value: new THREE.Vector2() }, uFocus: { value: new THREE.Vector2(0, 0) },
     };

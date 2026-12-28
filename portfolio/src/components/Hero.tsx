@@ -2,6 +2,7 @@
 import { ArrowDown, Move } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { BRAND, COPY, PER, PLATES } from "@/content/site";
+import { THEME } from "@/content/theme";
 import type { Mode } from "@/lib/mode";
 import { useFitText } from "@/lib/useFitText";
 import { drawPlate, preparePlates } from "@/plates/paint";
@@ -20,10 +21,10 @@ function StandIn() {
       if (!live || !el) return;
       el.width = COLS * (W + GAP); el.height = ROWS * (H + GAP);
       const c = el.getContext("2d")!;
-      c.fillStyle = "#EDE8DC"; c.fillRect(0, 0, el.width, el.height);
+      c.fillStyle = THEME.globe.day; c.fillRect(0, 0, el.width, el.height);
       for (let r = 0; r < ROWS; r++) for (let q = -1; q < COLS; q++) {
         const id = mod(PORTRAIT + (q - 6) + STEP * (r - 3), PLATES), x = q * (W + GAP) + GAP / 2 + (r % 2 ? (W + GAP) / 2 : 0), y = r * (H + GAP) + GAP / 2;
-        c.fillStyle = "rgba(14,13,11,.2)"; c.fillRect(x + 5, y + 7, W, H);
+        c.fillStyle = `${THEME.day.fg}33`; c.fillRect(x + 5, y + 7, W, H);
         drawPlate(c, Math.floor(id / PER), id % PER, x, y, W);
       }
     });

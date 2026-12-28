@@ -1,7 +1,7 @@
 "use client";
-import { Check, Copy } from "lucide-react";
+import { Check, Coffee, Copy } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { BRAND, COPY, EMAIL, LINKS } from "@/content/site";
+import { BRAND, COFFEE, COPY, EMAIL, LINKS } from "@/content/site";
 import { useFitText } from "@/lib/useFitText";
 import { Clock, Split } from "./bits";
 
@@ -35,7 +35,13 @@ export function Finale() {
       <section className="contact grid12" id="contact" aria-labelledby="contact-title">
         <p className="label muted">{contact.label}</p>
         <Split id="contact-title" data-reveal="lines" text={contact.title} />
-        <div className="contact-side"><p className="lede" data-reveal="fade">{contact.lede}</p><div data-reveal="fade"><CopyEmail /></div></div>
+        <div className="contact-side">
+          <p className="lede" data-reveal="fade">{contact.lede}</p>
+          <div className="contact-ways" data-reveal="fade">
+            <CopyEmail />
+            <a className="coffee" href={COFFEE.href} target="_blank" rel="noreferrer">{COFFEE.label}<Coffee aria-hidden="true" /></a>
+          </div>
+        </div>
       </section>
       <footer className="footer" data-footer data-ui>
         <div className="footer-row label"><span suppressHydrationWarning>© {useYear()} {BRAND}</span><span className="muted footer-place">{footer.place}</span><span className="muted"><Clock /></span><span className="muted">{footer.colophon}</span></div>
