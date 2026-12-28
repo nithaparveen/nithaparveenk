@@ -3,10 +3,24 @@ import { ENTRIES, PER, PLATES } from "@/content/site";
 import { S, type Cell, type Found } from "./state";
 
 export const PX = 1.22, PY = 1.47; // pitch of the plates, plane units (a plate is 1 x 1.25)
-export const STEP = 7; // plate id = (I + 7 J) mod 48: no plate comes back within seven cells
 
 export const mod = (n: number, m: number) => ((n % m) + m) % m;
 const shift = (J: number) => mod(J, 2) * 0.5 * PX; // odd rows are shifted half a pitch
+
+/** How near the closest copy of a plate is, when each row starts `step` plates after the one below it. */
+const spread = (step: number) => {
+  let near = PLATES * PX;
+  for (let J = 1; J * PY < near; J++) for (const from of [0, 1]) {
+    const x = mod(-step * J, PLATES) * PX + shift(from + J) - shift(from);
+    near = Math.min(near, Math.hypot(x, J * PY), Math.hypot(x - PLATES * PX, J * PY));
+  }
+  return near;
+};
+/**
+ * Plate id = (I + STEP J) mod PLATES. The step that keeps the copies of a plate farthest apart, whatever the number of projects.
+ * Only odd steps: with an even one the key screens of the projects would stand in columns.
+ */
+export const STEP = Array.from({ length: PLATES >> 1 }, (_, i) => i).filter((i) => i > PER + 1 && i % 2).reduce((a, b) => (spread(b) > spread(a) + 1e-9 ? b : a));
 
 /** The portrait: the first plate of the last entry. */
 export const PORTRAIT = (ENTRIES.length - 1) * PER;

@@ -6,7 +6,7 @@ import { paintAtlas, preparePlates } from "@/plates/paint";
 const load = () => import("@/scene/Globe");
 const Globe = dynamic(load, { ssr: false });
 
-/** Paints the 48 plates on one canvas, then hands it to the globe as its texture. */
+/** Paints all the plates on one canvas, then hands it to the globe as its texture. */
 export function Scene() {
   const [atlas, setAtlas] = useState<HTMLCanvasElement | null>(null);
   useEffect(() => {

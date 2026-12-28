@@ -2,26 +2,49 @@
  * App screens drawn for the phone plates, one per project, from what each app does.
  * They are illustrations, not screenshots. A screen is 100 units wide and `h` high.
  */
-import { ACCENT, type Screen } from "@/content/site";
-import { alpha, blend, dark, light, PAPER, Pen, PLATE_INK, seeded } from "./kit";
+import type { Screen } from "@/content/site";
+import { alpha, blend, dark, light, on, PAPER, Pen, PLATE_INK, seeded, type Fill } from "./kit";
 
 export type Tone = { g: string; k: string; p: string; s: string };
-type Draw = (p: Pen, h: number, c: Tone) => void;
+export type Draw = (p: Pen, h: number, c: Tone) => void;
 
 /* ------------------------------------------------------------- small parts */
 
 /** A line of text that does not need to be read. */
-const bar = (p: Pen, x: number, y: number, w: number, c: string, h = 2.2) => p.round(x, y, w, h, h / 2, c);
-const pill = (p: Pen, text: string, x: number, y: number, bg: string, fg: string, size = 3.3) => {
+export const bar = (p: Pen, x: number, y: number, w: number, c: string, h = 2.2) => p.round(x, y, w, h, h / 2, c);
+export const pill = (p: Pen, text: string, x: number, y: number, bg: string, fg: string, size = 3.3) => {
   const w = p.measure(text, size, "sans") + size * 1.9, h = size * 2.05;
   p.round(x, y, w, h, h / 2, bg);
   p.sans(text, x + w / 2, y + h * 0.67, size, { color: fg, align: "center" });
   return w;
 };
-const tick = (p: Pen, x: number, y: number, s: number, c: string, w = s * 0.28) => p.line([[x - s * 0.5, y], [x - s * 0.12, y + s * 0.38], [x + s * 0.55, y - s * 0.42]], w, c);
+export const tick = (p: Pen, x: number, y: number, s: number, c: string, w = s * 0.28) => p.line([[x - s * 0.5, y], [x - s * 0.12, y + s * 0.38], [x + s * 0.55, y - s * 0.42]], w, c);
 const heart = (p: Pen, x: number, y: number, s: number, c: string) =>
   p.shape((k) => { k.moveTo(x, y + s * 0.9); k.bezierCurveTo(x - s * 1.5, y - s * 0.1, x - s * 0.8, y - s * 1.1, x, y - s * 0.35); k.bezierCurveTo(x + s * 0.8, y - s * 1.1, x + s * 1.5, y - s * 0.1, x, y + s * 0.9); }, c);
 const bubble = (p: Pen, x: number, y: number, s: number, c: string) => { p.round(x - s, y - s * 0.8, s * 2, s * 1.4, s * 0.5, c); p.shape([[x - s * 0.5, y + s * 0.4], [x - s * 0.6, y + s * 1.1], [x + s * 0.2, y + s * 0.5]], c); };
+
+/** The UAE dirham sign, `h` high, with its lower left corner at (x, y). */
+const DIRHAM = "M342.14,140.96l2.7,2.54v-7.72c0-17-11.92-30.84-26.56-30.84h-23.41C278.49,36.7,222.69,0,139.68,0c-52.86,0-59.65,0-109.71,0,0,0,15.03,12.63,15.03,52.4v52.58h-27.68c-5.38,0-10.43-2.08-14.61-6.01l-2.7-2.54v7.72c0,17.01,11.92,30.84,26.56,30.84h18.44s0,29.99,0,29.99h-27.68c-5.38,0-10.43-2.07-14.61-6.01l-2.7-2.54v7.71c0,17,11.92,30.82,26.56,30.82h18.44s0,54.89,0,54.89c0,38.65-15.03,50.06-15.03,50.06h109.71c85.62,0,139.64-36.96,155.38-104.98h32.46c5.38,0,10.43,2.07,14.61,6l2.7,2.54v-7.71c0-17-11.92-30.83-26.56-30.83h-18.9c.32-4.88.49-9.87.49-15s-.18-10.11-.51-14.99h28.17c5.37,0,10.43,2.07,14.61,6.01ZM89.96,15.01h45.86c61.7,0,97.44,27.33,108.1,89.94l-153.96.02V15.01ZM136.21,284.93h-46.26v-89.98l153.87-.02c-9.97,56.66-42.07,88.38-107.61,90ZM247.34,149.96c0,5.13-.11,10.13-.34,14.99l-157.04.02v-29.99l157.05-.02c.22,4.84.33,9.83.33,15Z";
+export const dirham = (p: Pen, x: number, y: number, h: number, color: Fill) => p.at(x, y - h, () => { p.ctx.fillStyle = color; p.ctx.fill(new Path2D(DIRHAM)); }, 0, h / 299.91);
+/** A sum in dirhams, in the serif: from x to the right, or ending at x. */
+export const sum = (p: Pen, text: string, x: number, y: number, size: number, color: string, align: "left" | "right" = "left") => {
+  const sign = size * 0.9, at = align === "right" ? x - sign - p.measure(text, size, "serif") : x;
+  dirham(p, at, y, size * 0.65, color); p.serif(text, at + sign, y, size, { color });
+};
+/** A telephone receiver around (x, y). */
+const handset = (p: Pen, x: number, y: number, s: number, c: string) => p.at(x, y, () => {
+  p.line((k) => k.arc(0, s * 0.62, s * 1.08, Math.PI * 1.13, Math.PI * 1.87), s * 0.52, c, "butt");
+  [-1, 1].forEach((side) => p.at(side * s * 0.98, s * 0.3, () => p.round(-s * 0.36, -s * 0.34, s * 0.72, s * 0.76, s * 0.2, c), side * 0.34));
+}, -2.36);
+/** A spanner from (x, y) up, `len` long; `gap` is the colour behind it. */
+export const wrench = (p: Pen, x: number, y: number, len: number, c: string, gap: string, turn = 0) => p.at(x, y, () => {
+  const w = len * 0.16;
+  p.round(-w / 2, -len * 0.86, w, len * 0.72, w * 0.3, c);
+  p.disc(0, -len * 0.88, len * 0.17, c); p.round(-len * 0.072, -len * 1.06, len * 0.144, len * 0.17, len * 0.03, gap);
+  p.disc(0, -len * 0.13, len * 0.13, c); p.disc(0, -len * 0.13, len * 0.055, gap);
+}, turn);
+/** An arrow around (x, y): up by default. */
+export const arrow = (p: Pen, x: number, y: number, s: number, c: string, down = false, w = s * 0.24) => { const d = down ? -1 : 1; p.line([[x, y + s * 0.5 * d], [x, y - s * 0.5 * d]], w, c); p.line([[x - s * 0.36, y - s * 0.14 * d], [x, y - s * 0.5 * d], [x + s * 0.36, y - s * 0.14 * d]], w, c); };
 
 /** Tab bar with four plain glyphs; the first is active. */
 const tabs = (p: Pen, h: number, bg: string, fg: string, hot: string) => {
@@ -35,7 +58,7 @@ const tabs = (p: Pen, h: number, bg: string, fg: string, hot: string) => {
   p.round(36, h - 4.2, 28, 1.3, 0.7, alpha(fg, 0.7));
 };
 
-const cartridge = (p: Pen, x: number, y: number, w: number, c: string) => {
+export const cartridge = (p: Pen, x: number, y: number, w: number, c: string) => {
   const h = w * 0.56;
   p.round(x + w * 0.3, y - h * 0.16, w * 0.4, h * 0.3, h * 0.1, "#2B2A28");
   p.round(x, y, w, h, h * 0.16, p.linear(x, y, x, y + h, "#3A3936", "#1B1A18"));
@@ -46,49 +69,66 @@ const cartridge = (p: Pen, x: number, y: number, w: number, c: string) => {
 
 /* ----------------------------------------------------------------- screens */
 
-const shop: Draw = (p, h, c) => {
-  const bg = "#FBF9F4", cmyk = [c.s, c.p, "#F2C230", c.k];
-  p.rect(0, 0, 100, h, bg);
-  p.sans("UPCtoner", 7, 24, 8, { color: c.k });
-  p.line([[79, 18], [81.4, 18], [84, 25], [91, 25], [92.6, 20], [82, 20]], 1.1, c.k); p.disc(85, 28, 1.1, c.k); p.disc(90, 28, 1.1, c.k);
-  p.disc(92.4, 17, 3, c.p); p.sans("2", 92.4, 18.4, 3.8, { color: "#fff", align: "center" });
-  p.round(7, 32, 86, 11, 5.5, "#EFEAE0"); p.ring(13.4, 37.2, 1.9, 0.8, "#8A8478"); p.line([[14.8, 38.6], [16.2, 40]], 0.8, "#8A8478"); p.sans("Search toner and ink", 20, 38.9, 3.9, { color: "#8A8478" });
-  p.clip((k) => k.roundRect(7, 48, 86, 46, 5), () => {
-    p.rect(7, 48, 86, 46, c.s); p.disc(80, 96, 34, light(c.s, 0.22)); p.disc(92, 52, 14, light(c.s, 0.12));
-    p.serif("Fresh", 13, 63, 13, { color: "#fff" }); p.serif("ink, fast.", 13, 74, 13, { color: "#fff", italic: true });
-    p.shadow(3, 0.4, 1.4, 0.3, () => cartridge(p, 58, 66, 32, c.p));
+const cash: Draw = (p, h, c) => {
+  const ink = on(c.g), green = "#2A9D62", amber = "#DE9A22", grey = "#7C8783";
+  p.rect(0, 0, 100, h, blend(c.g, "#ffffff", 0.92));
+  p.sans("Today", 8, 26, 8, { color: c.k }); [73.5, 88].forEach((x) => p.disc(x, 23, 5.8, "#fff")); bubble(p, 73.5, 23.2, 2.5, c.k); handset(p, 88, 23, 2.5, c.k);
+  p.clip((k) => k.roundRect(7, 35, 86, 54, 7), () => {
+    p.rect(7, 35, 86, 54, c.g); p.disc(90, 40, 27, alpha(ink, 0.08)); p.disc(90, 40, 16, alpha(ink, 0.08));
+    p.sans("Cash in hand", 14, 46.6, 4.3, { color: alpha(ink, 0.75) }); sum(p, "8,450", 14, 66.4, 21, ink);
+    [["Collected", 0.82], ["Deposited", 0.55], ["Petty cash", 0.28]].forEach(([t, v], i) => { const x = 14 + i * 25; p.round(x, 74, 21, 2.2, 1.1, alpha(ink, 0.2)); p.round(x, 74, 21 * (v as number), 2.2, 1.1, c.p); p.sans(t as string, x, 82.6, 3.4, { color: alpha(ink, 0.85) }); });
   });
-  pill(p, "Shop now", 13, 80, "#fff", c.k, 3.5);
-  p.sans("Popular", 7, 107, 5, { color: c.k }); p.sans("See all", 93, 107, 3.7, { color: "#8A8478", align: "right" });
-  cmyk.forEach((ink, i) => {
-    const x = 7 + (i % 2) * 44.5, y = 113 + Math.floor(i / 2) * 55;
-    p.round(x, y, 41.5, 51, 4, "#fff"); p.frame(x, y, 41.5, 51, 4, 0.3, "#E3DDD1");
-    p.round(x + 3, y + 3, 35.5, 27, 3, blend(ink, "#ffffff", 0.82)); cartridge(p, x + 9, y + 9.5, 23.5, ink);
-    p.sans(["Cyan", "Magenta", "Yellow", "Black"][i], x + 4, y + 37.6, 4.3, { color: c.k }); bar(p, x + 4, y + 42.4, 15, "#D8D1C3");
-    p.disc(x + 34.5, y + 43.4, 4, c.k); p.line([[x + 32.7, y + 43.4], [x + 36.3, y + 43.4]], 0.8, "#fff"); p.line([[x + 34.5, y + 41.6], [x + 34.5, y + 45.2]], 0.8, "#fff");
+  p.sans("Requests", 8, 102.4, 5.2, { color: c.k }); p.sans("See all", 92, 102.4, 3.7, { color: grey, align: "right" });
+  const list: [string, string, string, boolean, string][] = [["Collection", "Verified", green, true, "640"], ["Supplier payment", "2 of 3 approved", amber, false, "2,400"], ["Petty cash", "Waiting", grey, false, "85"], ["Cheque deposit", "Verified", green, true, "1,900"]];
+  list.forEach(([t, status, col, into, value], i) => {
+    const y = 108 + i * 22; p.round(7, y, 86, 19, 4.8, "#fff");
+    p.round(11.6, y + 3.8, 11.4, 11.4, 3.4, blend(col, "#ffffff", 0.82)); arrow(p, 17.3, y + 9.5, 5.2, col, into, 1.2);
+    p.sans(t, 28, y + 8.6, 4.7, { color: c.k }); p.disc(29, y + 13.2, 1, col); p.sans(status, 31.8, y + 14.4, 3.4, { color: grey }); sum(p, value, 88.6, y + 11.6, 6.2, c.k, "right");
   });
-  tabs(p, h, bg, c.k, c.p);
+  tabs(p, h, "#fff", c.k, c.g);
 };
 
-const product: Draw = (p, h, c) => {
-  const ink = PLATE_INK;
-  p.rect(0, 0, 100, h, "#FBF9F4");
-  p.clip((k) => k.roundRect(0, 0, 100, 122, [0, 0, 12, 12]), () => {
-    p.rect(0, 0, 100, 122, c.s); p.disc(50, 74, 41, c.p); p.disc(50, 74, 28, light(c.p, 0.14));
-    p.shadow(4, 0.5, 2.4, 0.35, () => { // headphones
-      p.ring(50, 74, 25, 6, ink, Math.PI * 1.02, Math.PI * 1.98);
-      p.round(18.5, 68, 13.5, 29, 6, ink); p.round(68, 68, 13.5, 29, 6, ink);
-    });
-    p.round(28, 71, 5.5, 23, 2.6, "#4B4842"); p.round(66.5, 71, 5.5, 23, 2.6, "#4B4842"); p.ring(50, 74, 25.6, 0.9, "#6A665D", Math.PI * 1.15, Math.PI * 1.5);
+const pipeline: Draw = (p, h, c) => {
+  const bg = "#15120F", card = "#221E1A", paper = PAPER, hot = c.g, ink = on(hot);
+  p.rect(0, 0, 100, h, bg);
+  p.serif("Pipeline", 8, 29, 15, { color: paper }); p.disc(88, 24, 5.4, card); p.ring(87.4, 23.4, 1.9, 0.8, paper); p.line([[88.8, 24.8], [90.4, 26.4]], 0.8, paper);
+  p.round(8, 37, 40.6, 46, 6, hot); p.line((k) => k.arc(28.3, 55.6, 11.6, 0, 7), 4, alpha(ink, 0.24)); p.line((k) => k.arc(28.3, 55.6, 11.6, -Math.PI / 2, Math.PI * 0.86), 4, ink);
+  p.serif("68%", 28.3, 58.8, 9.6, { color: ink, align: "center" }); p.sans("Win rate", 28.3, 77.4, 4.3, { color: ink, align: "center" });
+  p.round(51.4, 37, 40.6, 46, 6, card); [12, 18, 15, 26, 21].forEach((v, i) => p.round(57 + i * 6.2, 69 - v, 4.4, v, 1.2, i === 3 ? "#F2C230" : alpha(paper, 0.32))); p.sans("Open deals", 71.7, 77.4, 4.3, { color: paper, align: "center" });
+  p.sans("Priority", 8, 95.6, 5.2, { color: paper });
+  const rows: [string, string, string, number][] = [["Quotation", "#F2C230", "#9CC4E4", 28], ["Order", "#9CC4E4", "#F2B8B0", 22], ["Invoice", "#F2917F", "#F2C230", 26], ["Receipt", "#8FC7A2", "#B9A8E0", 20]];
+  rows.forEach(([stage, col, av, w], i) => {
+    const y = 100 + i * 24; p.round(8, y, 84, 21.4, 4.6, card); p.disc(19, y + 10.7, 5.6, av); p.disc(19, y + 9, 1.9, alpha(PLATE_INK, 0.8)); p.clip((k) => k.arc(19, y + 10.7, 5.6, 0, 7), () => p.disc(19, y + 16.8, 4.6, alpha(PLATE_INK, 0.8)));
+    bar(p, 29, y + 6.4, w, alpha(paper, 0.86), 2.7); bar(p, 29, y + 12.4, w * 0.66, alpha(paper, 0.3));
+    const wide = p.measure(stage, 3.2, "sans") + 6; p.round(88.4 - wide, y + 7.2, wide, 7, 3.5, alpha(col, 0.2)); p.sans(stage, 88.4 - wide / 2, y + 11.8, 3.2, { color: col, align: "center" });
   });
-  p.line([[13, 21], [9, 24.6], [13, 28.2]], 1.2, ink); heart(p, 90, 24.4, 3.6, ink);
-  p.sans("Arizone", 50, 26.2, 5, { color: ink, align: "center" });
-  [0, 1, 2, 3].forEach((i) => p.round(43 + i * 4.2 + (i ? 3 : 0), 114, i ? 2.4 : 5.4, 2.4, 1.2, i ? alpha(ink, 0.25) : ink));
-  p.serif("Headphones", 8, 138, 12, { color: ink }); bar(p, 8, 144, 52, "#D8D1C3"); bar(p, 8, 148.6, 38, "#D8D1C3");
-  [c.p, ink, c.g].forEach((s, i) => { p.disc(12 + i * 11.5, 161, 4.2, s); if (!i) p.ring(12, 161, 5.7, 0.8, ink); });
-  p.frame(63, 155.4, 29, 11, 5.5, 0.6, "#CFC8B9"); p.sans("–", 69, 162.8, 5, { align: "center" }); p.sans("1", 77.5, 162.7, 4.6, { align: "center" }); p.sans("+", 86, 162.8, 5, { align: "center" });
-  p.round(8, 175, 84, 17, 8.5, ink); p.sans("Add to cart", 50, 185.2, 5.2, { color: "#fff", align: "center" });
-  p.round(36, h - 4.2, 28, 1.3, 0.7, alpha(ink, 0.7));
+  p.shadow(4, 0, 1.6, 0.5, () => p.round(56, h - 40, 36, 12, 6, paper)); // the assistant
+  p.shape((k) => { const x = 65, y = h - 34; k.moveTo(x, y - 3.4); k.quadraticCurveTo(x + 0.5, y - 0.5, x + 3.4, y); k.quadraticCurveTo(x + 0.5, y + 0.5, x, y + 3.4); k.quadraticCurveTo(x - 0.5, y + 0.5, x - 3.4, y); k.quadraticCurveTo(x - 0.5, y - 0.5, x, y - 3.4); }, hot); p.sans("Assistant", 71, h - 32.4, 4.1, { color: PLATE_INK });
+  tabs(p, h, "#1A1713", paper, hot);
+};
+
+const shop: Draw = (p, h, c) => {
+  const bg = "#FBF9F4", grey = "#8A8478";
+  p.rect(0, 0, 100, h, bg);
+  p.sans("Arizone", 7, 24.4, 8.4, { color: c.k });
+  p.line([[79, 18], [81.4, 18], [84, 25], [91, 25], [92.6, 20], [82, 20]], 1.1, c.k); p.disc(85, 28, 1.1, c.k); p.disc(90, 28, 1.1, c.k);
+  p.disc(92.4, 17, 3, c.p); p.sans("2", 92.4, 18.4, 3.8, { color: "#fff", align: "center" });
+  p.round(7, 32, 86, 11, 5.5, "#EFEAE0"); p.ring(13.4, 37.2, 1.9, 0.8, grey); p.line([[14.8, 38.6], [16.2, 40]], 0.8, grey); p.sans("Find toner for your printer", 20, 38.9, 3.9, { color: grey });
+  p.clip((k) => k.roundRect(7, 48, 86, 44, 5), () => {
+    p.rect(7, 48, 86, 44, c.s); p.disc(80, 95, 34, light(c.s, 0.22)); p.disc(92, 52, 14, light(c.s, 0.12));
+    p.serif("The right", 13, 62, 12.4, { color: "#fff" }); p.serif("toner, first time.", 13, 72, 10.4, { color: "#fff", italic: true });
+    p.shadow(3, 0.4, 1.4, 0.3, () => cartridge(p, 63, 75.4, 24, c.p));
+  });
+  pill(p, "Shop now", 13, 78.6, "#fff", c.k, 3.5);
+  p.round(7, 96, 41.5, 26, 4.6, c.g); cartridge(p, 12, 102.4, 11, c.p); p.sans("Toner finder", 12, 117, 4.3, { color: c.k });
+  p.round(51.5, 96, 41.5, 26, 4.6, c.k); wrench(p, 58.6, 111, 12.6, "#fff", c.k, 0.6); p.sans("Technicians", 56.5, 117, 4.3, { color: "#fff" });
+  p.sans("Popular", 7, 133, 5, { color: c.k }); p.sans("See all", 93, 133, 3.7, { color: grey, align: "right" });
+  [["Cyan", c.s], ["Magenta", c.p]].forEach(([t, ink], i) => {
+    const x = 7 + i * 44.5, y = 138;
+    p.round(x, y, 41.5, 51, 4, "#fff"); p.frame(x, y, 41.5, 51, 4, 0.3, "#E3DDD1");
+    p.round(x + 3, y + 3, 35.5, 27, 3, blend(ink, "#ffffff", 0.82)); cartridge(p, x + 9, y + 9.5, 23.5, ink); p.sans(t, x + 4, y + 37.6, 4.3, { color: c.k });
+  });
+  tabs(p, h, bg, c.k, c.p);
 };
 
 const attendance: Draw = (p, h, c) => {
@@ -101,42 +141,6 @@ const attendance: Draw = (p, h, c) => {
   p.sans("This week", 8, 163, 4.8, { color: c.k });
   ["M", "T", "W", "T", "F"].forEach((d, i) => { const x = 14.5 + i * 17.7, now = i === 3; p.round(x - 6.6, 167.5, 13.2, 19, 6.6, now ? c.s : "#fff"); p.sans(d, x, 174.4, 3.8, { color: now ? "#fff" : "#7B8A7C", align: "center" }); if (i < 4) tick(p, x, 180.6, 3.1, now ? "#fff" : c.s, 0.8); });
   tabs(p, h, "#fff", c.k, c.s);
-};
-
-const leads: Draw = (p, h, c) => {
-  const bg = "#15120F", card = "#221E1A", paper = PAPER, hot = c.g;
-  p.rect(0, 0, 100, h, bg);
-  p.serif("Leads", 8, 29, 15, { color: paper }); p.disc(88, 24, 5.4, card); p.ring(87.4, 23.4, 1.9, 0.8, paper); p.line([[88.8, 24.8], [90.4, 26.4]], 0.8, paper);
-  let x = 8; [["New", hot, "#15120F"], ["Follow-up", card, paper], ["Won", card, paper]].forEach(([t, b, f]) => { x += pill(p, t, x, 37, b, f, 3.7) + 2.6; });
-  const rows: [string, string, string, string][] = [["O", "New", hot, "#F2B8B0"], ["M", "Follow-up", "#F2C230", "#9CC4E4"], ["F", "Won", "#8FC7A2", "#F2C230"], ["M", "New", hot, "#B9A8E0"], ["O", "Follow-up", "#F2C230", "#A9B8A0"], ["F", "Won", "#8FC7A2", "#F2B8B0"]];
-  rows.forEach(([ch, status, col, av], i) => {
-    const y = 78 + i * 25.4;
-    p.round(8, y, 84, 22.4, 4.5, card); p.disc(19, y + 11.2, 5.8, av); p.sans(ch, 19, y + 13.2, 5.6, { color: PLATE_INK, align: "center" });
-    bar(p, 29, y + 6.8, 26 - (i % 3) * 4, alpha(paper, 0.86), 2.7); bar(p, 29, y + 12.8, 18 + (i % 2) * 7, alpha(paper, 0.3));
-    const w = p.measure(status, 3, "sans") + 5.6; p.round(88.6 - w, y + 7.9, w, 6.6, 3.3, alpha(col, 0.2)); p.sans(status, 88.6 - w / 2, y + 12.3, 3, { color: col, align: "center" });
-  });
-  p.shadow(5, 0, 2, 0.5, () => p.round(5, 50.5, 90, 21, 5.5, paper)); // the notification
-  p.round(10, 55.4, 11.4, 11.4, 3.2, hot); p.line((k) => { k.moveTo(13, 63); k.quadraticCurveTo(14, 57.2, 15.7, 57.2); k.quadraticCurveTo(17.4, 57.2, 18.4, 63); k.closePath(); }, 0.9, "#fff"); p.disc(15.7, 64.6, 0.8, "#fff");
-  p.sans("New lead assigned", 26, 60.6, 4.4, { color: PLATE_INK }); bar(p, 26, 63.6, 38, alpha(PLATE_INK, 0.25)); p.sans("now", 90, 60.4, 3.3, { color: "#8A8478", align: "right" });
-  tabs(p, h, "#1A1713", paper, hot);
-};
-
-const tasks: Draw = (p, h, c) => {
-  p.rect(0, 0, 100, h, "#F6F3FC");
-  p.sans("Today", 8, 26, 9, { color: c.k }); p.round(72, 18, 20, 10.4, 5.2, blend(c.g, "#ffffff", 0.45)); p.sans("Team", 82, 24.7, 3.8, { color: c.k, align: "center" });
-  p.clip((k) => k.roundRect(7, 35, 86, 46, 7), () => {
-    p.rect(7, 35, 86, 46, c.k); p.disc(88, 38, 22, blend(c.k, c.g, 0.28)); p.sans("Sprint", 14, 48, 4.4, { color: c.g }); p.serif("6 of 9 done", 14, 61, 11.5, { color: "#fff" });
-    p.round(14, 69, 72, 4, 2, alpha("#ffffff", 0.18)); p.round(14, 69, 48, 4, 2, c.p);
-  });
-  const list: [string, boolean][] = [["Design review", true], ["API integration", true], ["Fix login bug", false], ["Attendance report", false], ["Release build", false]];
-  list.forEach(([t, done], i) => {
-    const y = 88 + i * 20.6;
-    p.round(7, y, 86, 17.6, 4.6, "#fff");
-    if (done) { p.round(12.4, y + 5, 7.6, 7.6, 2.4, c.k); tick(p, 16.1, y + 8.9, 4, "#fff", 1); } else p.frame(12.8, y + 5.4, 6.8, 6.8, 2.2, 0.8, alpha(c.k, 0.4));
-    p.sans(t, 25.5, y + 10.4, 4.7, { color: alpha(c.k, done ? 0.42 : 1) }); if (done) p.line([[25.5, y + 9], [25.5 + p.measure(t, 4.7, "sans"), y + 9]], 0.5, alpha(c.k, 0.42));
-    p.disc(86, y + 8.8, 2, [c.g, c.p, ACCENT, c.g, c.p][i]);
-  });
-  tabs(p, h, "#fff", c.k, c.k);
 };
 
 const reports: Draw = (p, h, c) => {
@@ -191,21 +195,6 @@ const balance: Draw = (p, h, c) => {
   tabs(p, h, "#FBF9F4", c.k, c.g);
 };
 
-const jobs: Draw = (p, h, c) => {
-  p.rect(0, 0, 100, h, "#F4F6FD");
-  p.sans("Placements", 8, 26, 8, { color: c.k }); p.disc(88, 23, 5.4, c.s);
-  p.round(7, 34, 86, 13, 6.5, "#E2E7F8"); p.round(35.4, 35.4, 29.4, 10.2, 5.1, c.g);
-  ["Companies", "Students", "Admins"].forEach((t, i) => p.sans(t, 21.4 + i * 28.6, 42, 3.8, { color: i === 1 ? "#fff" : alpha(c.k, 0.55), align: "center" }));
-  const list: [string, string, string, boolean][] = [["Flutter developer", "F", c.s, false], ["UI designer", "U", "#F2B8B0", true], ["QA tester", "Q", "#F2C230", false]];
-  list.forEach(([t, ch, col, applied], i) => {
-    const y = 54 + i * 42;
-    p.round(7, y, 86, 38.6, 6, "#fff"); p.round(12, y + 5, 12.6, 12.6, 3.6, col); p.sans(ch, 18.3, y + 13.6, 6.2, { color: c.k, align: "center" });
-    p.sans(t, 29, y + 10.4, 5, { color: c.k }); bar(p, 29, y + 13.8, 26, "#D3DAEC"); bar(p, 12, y + 22, 40, "#E4E8F4"); bar(p, 12, y + 27, 31, "#E4E8F4");
-    const w = applied ? 27 : 20; p.round(88 - w, y + 23.6, w, 10, 5, applied ? blend(c.g, "#ffffff", 0.86) : c.g); p.sans(applied ? "Applied" : "Apply", 88 - w / 2 + (applied ? 2.8 : 0), y + 30, 4, { color: applied ? c.g : "#fff", align: "center" }); if (applied) tick(p, 66.6, y + 28.8, 3, c.g, 0.8);
-  });
-  tabs(p, h, "#fff", c.k, c.g);
-};
-
 /** A small landscape: the picture people post. */
 export const landscape = (p: Pen, x: number, y: number, w: number, h: number, sky: string, sun: string, hill: string, near: string) => p.clip((k) => k.rect(x, y, w, h), () => {
   p.rect(x, y, w, h, p.linear(x, y, x, y + h, light(sky, 0.1), blend(sky, sun, 0.35))); p.disc(x + w * 0.66, y + h * 0.42, w * 0.17, sun);
@@ -224,7 +213,7 @@ const feed: Draw = (p, h, c) => {
   tabs(p, h, "#FFFBF9", c.k, c.p);
 };
 
-export const SCREENS: Record<Screen, Draw> = { shop, product, attendance, leads, tasks, reports, scan, balance, jobs, feed };
+export const SCREENS: Record<Screen, Draw> = { cash, attendance, pipeline, shop, reports, scan, balance, feed };
 
 /** A phone `w` units wide with its top left corner at (0, 0). Returns its height. */
 export const PHONE_RATIO = 2.06;
@@ -236,7 +225,7 @@ export function drawPhone(p: Pen, w: number, screen: Screen, c: Tone, shade = 0.
   p.clip((x) => x.roundRect(edge, edge, inner, h - edge * 2, w * 0.12), () => p.at(edge, edge, () => {
     const s = new Pen(p.ctx, p.u * k), tall = (h - edge * 2) / k; // a pen measured in screen units
     SCREENS[screen](s, tall, c);
-    const dim = ["leads", "scan", "balance"].includes(screen) ? "#ffffff" : PLATE_INK;
+    const dim = ["pipeline", "scan", "balance"].includes(screen) ? "#ffffff" : PLATE_INK;
     s.round(35, 4.4, 30, 7.4, 3.7, "#000"); s.sans("9:41", 18, 10, 4.4, { color: dim, align: "center" }); s.frame(77.6, 6.2, 8.4, 4.4, 1.3, 0.6, dim); s.round(78.6, 7.2, 5, 2.4, 0.6, dim);
   }, 0, k));
   return h;

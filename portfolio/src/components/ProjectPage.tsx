@@ -1,7 +1,7 @@
 "use client";
-import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { COPY, PER, PROJECTS, entryLabel, no } from "@/content/site";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { COPY, PER, PROJECTS, TOTAL, entryLabel, no } from "@/content/site";
 import { gsap } from "@/motion/gsap";
 import { scroller } from "@/motion/scroll";
 import { centreOn } from "@/scene/plane";
@@ -12,6 +12,8 @@ import { Plate } from "./bits";
 export type Opened = { entry: number; lead: number; cell: Found | null; keyboard: boolean };
 
 const RISE = "[data-rise]";
+
+const Lines = ({ items }: { items: string[] }) => <ul>{items.map((item) => <li key={item}>{item}</li>)}</ul>;
 
 export function ProjectPage({ opened, onClosed }: { opened: Opened; onClosed: () => void }) {
   const page = useRef<HTMLDivElement>(null), back = useRef<HTMLButtonElement>(null), first = useRef<HTMLDivElement>(null);
@@ -85,21 +87,31 @@ export function ProjectPage({ opened, onClosed }: { opened: Opened; onClosed: ()
     <div className="page" role="dialog" aria-modal="true" aria-labelledby="page-title" data-ui data-lenis-prevent tabIndex={-1} ref={page}>
       <div className="page-bar label">
         <span><button type="button" ref={back} onClick={close}><ArrowLeft aria-hidden="true" />{COPY.project.back}</button></span>
-        <span className="muted" aria-live="polite"><span className="page-no">No. </span>{no(entry)} / {PROJECTS.length}<span className="sr-only">, {p.title}</span></span>
+        <span className="muted" aria-live="polite"><span className="page-no">No. </span>{no(entry)} / {TOTAL}<span className="sr-only">, {p.title}</span></span>
         <span><button type="button" onClick={() => go(1)}>{COPY.project.next}<ArrowRight aria-hidden="true" /></button></span>
       </div>
       <div key={entry}>
         <div className="page-first grid12">
           <div className="page-lead" ref={first} data-plate><Plate entry={entry} n={lead} width={960} exact /></div>
           <div className="page-text">
-            <p className="label muted" data-rise>{p.discipline} · {p.kind} · {p.years}</p>
+            <p className="label muted" data-rise>{p.discipline} · {p.kind} · {p.status}</p>
             <h2 id="page-title" data-rise>{p.title}</h2>
             <p className="lede" data-rise>{p.lede}</p>
+            {p.text && <p className="page-more" data-rise>{p.text}</p>}
             <dl className="page-facts" data-rise>
               <dt className="label">Team</dt><dd>{p.team}<br /><span className="muted">{p.place}</span></dd>
               <dt className="label">Role</dt><dd>{p.role}</dd>
-              <dt className="label">Scope</dt><dd>{p.scope.join(", ")}</dd>
+              <dt className="label">Scope</dt><dd><Lines items={p.scope} /></dd>
+              {p.tech && <><dt className="label">Tech</dt><dd><Lines items={p.tech} /></dd></>}
+              {p.scale && <><dt className="label">Scale</dt><dd>{p.scale}</dd></>}
+              {p.link && <><dt className="label">Visit</dt><dd><a className="page-link" href={p.link.href} target="_blank" rel="noreferrer">{p.link.label}<ArrowUpRight aria-hidden="true" /></a></dd></>}
             </dl>
+            {p.highlights && (
+              <div className="page-highlights" data-rise>
+                <h3 className="label muted">{COPY.project.highlights}</h3>
+                <dl className="page-facts">{p.highlights.map(([title, text]) => <Fragment key={title}><dt className="label">{title}</dt><dd>{text}</dd></Fragment>)}</dl>
+              </div>
+            )}
           </div>
         </div>
         <div className="page-plates grid12">

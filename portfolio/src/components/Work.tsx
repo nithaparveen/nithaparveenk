@@ -19,7 +19,7 @@ export function Work({ onPick }: { onPick: (cell: Found) => void }) {
           <h2 className="pill label" id="work-title">{COPY.work.label}</h2>
           <div className="work-foot">
             <div className="caption" data-ui aria-live="polite">
-              <p className="caption-top label"><span>{e.type === "project" ? position(entry, PROJECTS.length) : entryLabel(entry)}</span><span>{entryMeta(e)}</span></p>
+              <p className="caption-top label"><span>{e.type === "project" ? position(entry) : entryLabel(entry)}</span><span>{entryMeta(e)}</span></p>
               <p className="caption-title"><span ref={title}>{e.title}</span></p>
               <button type="button" className="textbtn label" disabled={!cell} onClick={() => cell && onPick(cell)}>{e.type === "project" ? COPY.work.open : e.action}<ArrowUpRight aria-hidden="true" /></button>
             </div>
@@ -39,9 +39,9 @@ export function FlatWork({ onOpen }: { onOpen: (entry: number) => void }) {
       <Split className="title" id="work-title" data-reveal="lines" text={COPY.work.flatTitle} />
       <div className="flat-grid">
         {PROJECTS.map((p, i) => (
-          <button type="button" key={p.title} className="flat-card" onClick={() => onOpen(i)} aria-label={`Open ${p.title}, ${p.discipline}, ${p.years}`}>
+          <button type="button" key={p.title} className="flat-card" onClick={() => onOpen(i)} aria-label={`Open ${p.title}, ${p.discipline}, ${p.status}`}>
             <Plate entry={i} width={270} />
-            <span className="label"><span className="muted">{no(i)}</span><b>{p.short}</b><span className="muted">{p.years}</span></span>
+            <span className="label"><span className="muted">{no(i)}</span><b>{p.short}</b><span className="muted">{p.status}</span></span>
           </button>
         ))}
       </div>

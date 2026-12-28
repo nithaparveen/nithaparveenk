@@ -97,7 +97,7 @@ function reveals() {
     .from(el.querySelectorAll("[data-rule]"), { scaleX: 0, duration: 1.1, ease: "expo.out", stagger: 0.1 }, 0)
     .from(el.querySelectorAll("[data-kind-name]"), { yPercent: 50, opacity: 0, duration: 0.9, ease: "expo.out", stagger: 0.1 }, 0));
 
-  gsap.fromTo("[data-tools]", { xPercent: 1 }, { xPercent: -21, ease: "none", scrollTrigger: { trigger: "[data-tools]", start: "top bottom", end: "bottom top", scrub: true } });
+  gsap.fromTo("[data-tools]", { xPercent: 1 }, { xPercent: -16, ease: "none", scrollTrigger: { trigger: "[data-tools]", start: "top bottom", end: "bottom top", scrub: true } });
   gsap.fromTo("[data-footer-name]", { yPercent: 70 }, { yPercent: 0, ease: "none", scrollTrigger: { trigger: "[data-footer]", start: "top bottom", end: "bottom bottom", scrub: true } });
 }
 

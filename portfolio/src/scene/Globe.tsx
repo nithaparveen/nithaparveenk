@@ -390,7 +390,7 @@ function Atlas({ atlas }: { atlas: HTMLCanvasElement }) {
       if (cell && cell.id !== s.centre) { s.centre = cell.id; emit("centre", cell); }
     }
     // ---- uniforms
-    const wx = PLATES * PX, wy = PLATES * PY; // the plates repeat every 48 cells: keep the numbers small
+    const wx = PLATES * PX, wy = PLATES * PY; // the plates repeat every PLATES cells: keep the numbers small
     U.uOffset.value.set(mod(ox, wx), mod(oy, wy));
     U.uKappa.value = s.k;
     U.uDeal.value = S.deal;

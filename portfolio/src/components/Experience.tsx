@@ -1,8 +1,8 @@
 import { Fragment } from "react";
-import { BRAND, COPY, EXPERIENCE, PROJECTS, TOOLS } from "@/content/site";
+import { BRAND, COPY, ENTRIES, EXPERIENCE, TOOLS, entryOf } from "@/content/site";
 import { Plate, Split } from "./bits";
 
-const ABOUT = PROJECTS.length + 1; // the entry of the atlas that holds the portrait
+const ABOUT = ENTRIES.length - 1; // the entry of the atlas that holds the portrait
 
 export function Experience() {
   const { experience, about } = COPY;
@@ -16,7 +16,7 @@ export function Experience() {
             {EXPERIENCE.map((job) => (
               <article className="job" key={job.team} data-reveal="fade">
                 <time className="label muted">{job.from} —<br /> {job.to}</time>
-                <Plate entry={job.show} width={84} />
+                <Plate entry={entryOf(job.show)} width={84} />
                 <div>
                   <h3>{job.role}</h3>
                   <p className="job-team label"><span>{job.team}</span><span className="muted">{job.place}</span></p>

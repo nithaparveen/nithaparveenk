@@ -1,7 +1,7 @@
 "use client";
 /** Small shared pieces: rich text, plates in the page, the glasses mark, the clock. */
 import { Fragment, useEffect, useRef, type HTMLAttributes } from "react";
-import { CITY, ENTRIES, TIMEZONE, entryLabel } from "@/content/site";
+import { CITY, ENTRIES, TIMEZONE, TOTAL, entryLabel } from "@/content/site";
 import { drawPlate, preparePlates } from "@/plates/paint";
 
 /** Sets *phrases between asterisks* in italics, and starts a new line at every line break. */
@@ -38,7 +38,7 @@ export function Plate({ entry, n = 0, width, exact = false, label }: { entry: nu
 }
 
 /** "03 / 10", from "No. 03" */
-export const position = (entry: number, total: number) => `${entryLabel(entry)} / ${total}`;
+export const position = (entry: number) => `${entryLabel(entry)} / ${TOTAL}`;
 
 /** The round glasses of the first portfolio. */
 export const Glasses = () => (

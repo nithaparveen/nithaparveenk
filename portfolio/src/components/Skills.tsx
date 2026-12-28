@@ -1,7 +1,9 @@
-import { COPY, DISCIPLINES, PROJECTS, SKILLS } from "@/content/site";
+import { COPY, KINDS, PROJECTS, SKILLS, entryOf } from "@/content/site";
 import { Plate, Split } from "./bits";
 
-const two = (n: number) => `(${String(n).padStart(2, "0")})`;
+const two = (n: number) => String(n).padStart(2, "0");
+/** How many skills come before a group: the numbers run on from one to the next. */
+const before = (group: number) => SKILLS.slice(0, group).reduce((n, s) => n + s.items.length, 0);
 
 export function Skills() {
   return (
@@ -12,12 +14,12 @@ export function Skills() {
         <p className="lede" data-reveal="fade">{COPY.skills.lede}</p>
       </div>
       <div className="kinds" data-reveal="kinds">
-        {DISCIPLINES.map((d) => (
+        {KINDS.map((d) => (
           <article className="kind grid12" key={d.name}>
             <span className="kind-rule" data-rule />
-            <span className="label muted">{two(PROJECTS.filter((p) => p.discipline === d.name).length)}</span>
+            <span className="label muted">({two(PROJECTS.filter((p) => p.made.includes(d.name)).length)})</span>
             <h3 data-kind-name>{d.name}</h3>
-            <div className="kind-strip">{[0, 1, 2].map((n) => <Plate key={n} entry={d.show} n={n} width={92} />)}</div>
+            <div className="kind-strip">{d.plates.map(([title, n]) => <Plate key={title + n} entry={entryOf(title)} n={n} width={92} />)}</div>
             <p className="kind-text">{d.text}</p>
             <ul className="kind-services label muted">{d.services.map((s) => <li key={s}>{s}</li>)}</ul>
             <span className="kind-wash" />
@@ -25,8 +27,15 @@ export function Skills() {
         ))}
       </div>
       <div className="toolkit grid12">
-        <h3 className="label muted" style={{ letterSpacing: "0.08em" }}>{two(SKILLS.length)} {COPY.skills.listLabel}</h3>
-        <ul data-reveal="fade">{SKILLS.map((s, i) => <li key={s}><span className="label muted" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>{s}</li>)}</ul>
+        <h3 className="label muted" style={{ letterSpacing: "0.08em" }}>({two(before(SKILLS.length))}) {COPY.skills.listLabel}</h3>
+        <div className="tool-groups" data-reveal="fade">
+          {SKILLS.map(({ group, items }, g) => (
+            <div key={group}>
+              <h4 className="label">{group}</h4>
+              <ul>{items.map((s, i) => <li key={s}><span className="label muted" aria-hidden="true">{two(before(g) + i + 1)}</span>{s}</li>)}</ul>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

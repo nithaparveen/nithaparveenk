@@ -1,21 +1,23 @@
 /** The poster templates. One idea per plate, drawn in a 100 x 125 space. */
 import { ACCENT, type Entry, type Plate, type Template } from "@/content/site";
 import { alpha, blend, dark, light, on, PAPER, PLATE_INK, seeded, type Fill, type Pen } from "./kit";
-import { barcodeBars, drawPhone, landscape, type Tone } from "./screens";
+import { drawWindow } from "./desks";
+import { arrow, barcodeBars, cartridge, dirham, drawPhone, landscape, sum, tick, wrench, type Tone } from "./screens";
 
 export type Job = { e: Entry; i: number; n: number; spec: Plate; c: Tone; no: string; portrait: CanvasImageSource | null };
 type Draw = (p: Pen, j: Job) => void;
 
 const ground = (p: Pen, fill: Fill) => p.rect(0, 0, 100, 125, fill);
 const backdrop = (p: Pen, c: string) => ground(p, p.linear(0, 0, 0, 125, light(c, 0.12), c, dark(c, 0.1)));
-const corners = (p: Pen, j: Job, color: string) => { p.mono(j.no, 6, 9, { color }); p.mono(j.e.years, 94, 9, { color, align: "right" }); };
+const corners = (p: Pen, j: Job, color: string) => { p.mono(j.no, 6, 9, { color }); p.mono(j.e.status, 94, 9, { color, align: "right" }); };
 const foot = (p: Pen, j: Job, color: string) => { p.mono(j.e.short, 6, 119, { color }); p.mono(j.e.kind, 94, 119, { color, align: "right" }); };
 const both = (p: Pen, j: Job, color: string) => { corners(p, j, color); foot(p, j, color); };
 /** Grey bars that stand for lines of text. */
 const lines = (p: Pen, x: number, y: number, widths: number[], color: string, step = 3.4, h = 1.3) => widths.forEach((w, i) => p.round(x, y + i * step, w, h, h / 2, color));
 /** A ground light enough to carry ink. */
 const pale = (c: string) => on(c) === PLATE_INK;
-const lerp = (a: number[], b: number[], t: number) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+/** A map pin with its point at (x, y), `s` wide. */
+const drop = (p: Pen, x: number, y: number, s: number, c: Fill) => p.shape((q) => { const r = s / 2, cy = y - r * 1.73; q.moveTo(x, y); q.bezierCurveTo(x - r * 0.24, y - r * 0.62, x - r, cy + r * 0.82, x - r, cy); q.arc(x, cy, r, Math.PI, 0); q.bezierCurveTo(x + r, cy + r * 0.82, x + r * 0.24, y - r * 0.62, x, y); }, c);
 const lastWord = (t: string) => t.split(" ").at(-1) ?? t;
 /** Staggered dots whose size follows `value(x, y)`, 0..1. */
 const halftoneDots = (p: Pen, cols: number, rows: number, color: string, value: (x: number, y: number) => number) => {
@@ -29,11 +31,22 @@ const halftoneDots = (p: Pen, cols: number, rows: number, color: string, value: 
 /* ------------------------------------------------------------------ phones */
 
 const phone: Draw = (p, j) => {
-  const { g, s } = j.c, ink = on(g), { stage = "front", screen = "shop" } = j.spec;
+  const { g } = j.c, ink = on(g), { stage = "front", screen = "shop" } = j.spec;
   backdrop(p, g);
-  if (stage === "close") { p.disc(50, 96, 58, pale(g) ? blend(g, s, 0.32) : light(g, 0.1)); p.at(17.5, 20, () => drawPhone(p, 65, screen, j.c)); corners(p, j, ink); }
+  if (stage === "close") { p.disc(50, 96, 58, pale(g) ? light(g, 0.32) : light(g, 0.1)); p.at(17.5, 20, () => drawPhone(p, 65, screen, j.c)); corners(p, j, ink); }
   else if (stage === "tilt") { p.disc(52, 70, 46, pale(g) ? light(g, 0.32) : light(g, 0.14)); p.at(51, 68, () => p.at(-26, -53.6, () => drawPhone(p, 52, screen, j.c)), 0.16); corners(p, j, ink); }
   else { p.round(12, 34, 76, 91, 38, pale(g) ? light(g, 0.3) : light(g, 0.14)); p.at(28.2, 16.5, () => drawPhone(p, 43.6, screen, j.c)); both(p, j, ink); }
+};
+
+/** A web app in its window. With a `screen` as well, the phone that shares its data stands in front. */
+const browser: Draw = (p, j) => {
+  const { c } = j, { stage = "front", desk = "launcher", screen, bg = c.g } = j.spec, ink = on(bg);
+  backdrop(p, bg);
+  if (stage === "front") { p.disc(50, 66, 47, pale(bg) ? light(bg, 0.32) : light(bg, 0.1)); p.at(9, 17.5, () => drawWindow(p, 82, 90, desk, c)); both(p, j, ink); return; }
+  p.disc(66, 78, 52, pale(bg) ? light(bg, 0.32) : light(bg, 0.1));
+  p.at(8, 20, () => drawWindow(p, 122, 84, desk, c));
+  if (screen) p.at(4.6, 54, () => drawPhone(p, 33, screen, c, 0.5));
+  corners(p, j, ink); if (screen) p.mono(j.e.kind, 94, 119, { color: ink, align: "right" }); else foot(p, j, ink);
 };
 
 /* ---------------------------------------------------------------- commerce */
@@ -47,57 +60,97 @@ const cmyk: Draw = (p, j) => {
   both(p, j, PLATE_INK);
 };
 
-const receipt: Draw = (p, j) => {
-  backdrop(p, "#F2C230");
-  p.at(50, 62, () => {
-    const w = 50, h = 88, x = -w / 2, y = -h / 2;
-    p.shadow(6, 1.4, 3, 0.36, () => p.shape((c) => { c.moveTo(x, y); c.lineTo(x + w, y); c.lineTo(x + w, y + h); for (let i = 10; i >= 0; i--) { c.lineTo(x + (i * w) / 10, y + h); if (i) c.lineTo(x + ((i - 0.5) * w) / 10, y + h + 2.6); } }, "#FDFBF6"));
-    p.serif("UPCtoner", 0, y + 13, 10.4, { align: "center" }); p.mono("Order received", 0, y + 18, { align: "center", color: "#8A8478", size: 1.9 });
-    const dash = (at: number) => { for (let i = 0; i < 15; i++) p.rect(x + 5 + i * 2.75, at, 1.5, 0.35, "#B9B2A3"); };
-    dash(y + 22.5);
-    [["Cyan toner", "#22A7DF"], ["Magenta toner", "#E4397C"], ["Yellow toner", "#EDBB1E"], ["Black toner", PLATE_INK]].forEach(([t, c], i) => { const at = y + 30 + i * 6.6; p.disc(x + 6.4, at - 1.1, 1.5, c); p.sans(t, x + 10, at, 3.4, { color: "#2A2723" }); p.sans("1", x + w - 5, at, 3.4, { color: "#2A2723", align: "right" }); });
-    dash(y + 54); p.serif("Paid", x + 5, y + 65, 12, { italic: true }); p.round(x + w - 21, y + 60.4, 16, 2, 1, PLATE_INK);
-    barcodeBars(p, x + 5, y + 71, w - 10, 11, PLATE_INK, 11);
-  }, -0.07);
-  p.shadow(3, 0.4, 1.2, 0.3, () => p.disc(78, 95, 11, j.c.p)); p.line([[73, 95], [76.6, 98.8], [83.4, 90.8]], 2.2, "#fff");
-  corners(p, j, PLATE_INK);
+/** The compatibility finder: the cartridge that fits the printer. */
+const finder: Draw = (p, j) => {
+  const { k, p: magenta, s: cyan, g: yellow } = j.c, body = "#2B2A28";
+  backdrop(p, cyan); p.disc(50, 50, 41, light(cyan, 0.16));
+  p.shadow(3, 0.3, 1, 0.25, () => p.shape([[31, 18], [69, 18], [71, 34], [29, 34]], "#FDFBF6")); // paper in
+  p.shadow(6, 1, 3, 0.38, () => p.round(15, 31, 70, 40, 5, p.linear(0, 31, 0, 71, "#3B3A37", body)));
+  p.round(15, 31, 70, 9, 4, "#46443F"); p.disc(77, 35.6, 1.6, "#7FD0A2"); p.round(22, 34.4, 17, 2.6, 1.3, "#6B6861");
+  p.round(28, 45, 44, 21, 3, "#131210"); p.ctx.save(); p.ctx.setLineDash([2.2, 1.8]); p.frame(31, 48, 38, 15, 2, 0.8, yellow); p.ctx.restore(); // the empty slot
+  arrow(p, 50, 77, 9, "#fff", false, 1.7);
+  p.shadow(4, 0.8, 2, 0.35, () => cartridge(p, 29, 87, 42, magenta));
+  p.shadow(3, 0.4, 1.2, 0.3, () => p.disc(74, 87, 7.6, yellow)); tick(p, 73.8, 87.2, 7, k, 1.7);
+  both(p, j, k);
 };
 
-const halftone: Draw = (p, j) => {
-  ground(p, j.c.s);
-  halftoneDots(p, 26, 28, j.c.k, (x, y) => Math.max(1 - Math.hypot(x - 58, y - 46) / 50, 0.8 * (1 - Math.hypot(x - 28, y - 92) / 40)));
-  p.rect(0, 101, 100, 24, j.c.k); p.serif(j.e.short, 6, 113.4, 13.4, { color: PAPER, italic: true }); p.mono(j.e.kind, 6, 119.6, { color: alpha(PAPER, 0.7) });
-  p.mono(j.no, 94, 119.6, { color: alpha(PAPER, 0.7), align: "right" });
+/** A technician nearby: a spanner in a map pin. */
+const pin: Draw = (p, j) => {
+  const { k, p: magenta, g: yellow } = j.c;
+  backdrop(p, magenta);
+  p.ctx.save(); p.ctx.translate(50, 100); p.ctx.scale(1, 0.26); [40, 28, 16].forEach((r, i) => p.ring(0, 0, r, 1.6, alpha("#ffffff", 0.3 + i * 0.22))); p.disc(0, 0, 9, "rgba(0,0,0,.4)"); p.ctx.restore();
+  p.shadow(6, 1.4, 3, 0.34, () => drop(p, 50, 100, 60, yellow)); p.disc(50, 48.2, 22, k); wrench(p, 41, 59.6, 31, PAPER, k, 0.67);
+  both(p, j, PAPER);
 };
 
-const upright: Draw = (p, j) => {
-  const size = p.fit(j.e.title, 107);
-  ground(p, j.c.k);
-  p.at(50 + size * 0.34, 116, () => p.serif(j.e.title, 0, 0, size, { color: j.c.g }), -Math.PI / 2);
-  p.disc(88, 14, 6, j.c.p); p.mono(j.no, 6, 9, { color: j.c.s });
-  p.at(94, 119, () => { p.mono(j.e.kind, 0, 0, { color: j.c.s }); }, -Math.PI / 2);
+/* -------------------------------------------------------------------- cash */
+
+/** Every dirham: the new sign on a coin. */
+const coin: Draw = (p, j) => {
+  const { g, k, p: pop, s } = j.c, x = 50, y = 61;
+  backdrop(p, g); p.shadow(8, 1.8, 4.4, 0.45, () => p.disc(x, y, 42, dark(pop, 0.2)));
+  for (let i = 0; i < 90; i++) { const a = (i / 90) * Math.PI * 2; p.line([[x + Math.cos(a) * 39.6, y + Math.sin(a) * 39.6], [x + Math.cos(a) * 41.8, y + Math.sin(a) * 41.8]], 0.9, light(pop, 0.12), "butt"); }
+  p.disc(x, y, 39, p.linear(20, 26, 80, 96, light(pop, 0.26), pop, dark(pop, 0.1))); p.ring(x, y, 35.4, 0.8, alpha(k, 0.4));
+  dirham(p, 24.2, 83, 44, k);
+  both(p, j, s);
 };
 
-const rings: Draw = (p, j) => {
-  const { g, p: pop, s } = j.c;
-  ground(p, g);
-  [[1, pop], [0.8, g], [0.6, s], [0.42, g], [0.24, pop], [0.09, on(pop)]].forEach(([r, c]) => p.disc(50, 104, 76 * (r as number), c as string));
-  p.rect(0, 104, 100, 21, g); p.rect(6, 104, 88, 0.35, on(g));
-  both(p, j, on(g));
-};
-
-const box: Draw = (p, j) => {
-  const { s, p: pop } = j.c, T = [50, 30], R = [84, 47], B = [50, 64], L = [16, 47], h = 38, down = (q: number[], d = h) => [q[0], q[1] + d];
+/** A payment request on its way: two have signed, the third has just stamped it. */
+const approvals: Draw = (p, j) => {
+  const { g, k, p: pop, s } = j.c;
   backdrop(p, s);
-  p.at(0, 0, () => { p.ctx.save(); p.ctx.translate(53, 104); p.ctx.scale(1, 0.3); p.disc(0, 0, 44, p.radial(0, 0, 6, 44, "rgba(0,0,0,.42)", "rgba(0,0,0,0)")); p.ctx.restore(); });
-  p.shape([L, B, down(B), down(L)], p.linear(16, 47, 50, 102, "#CF9F62", "#BE8C50")); p.shape([B, R, down(R), down(B)], p.linear(50, 60, 84, 90, "#A87740", "#93652F")); p.shape([T, R, B, L], p.linear(16, 47, 84, 47, "#E3B97E", "#D9AC6E"));
-  const a = lerp(T, L, 0.4), b = lerp(T, L, 0.6), c = lerp(R, B, 0.6), d = lerp(R, B, 0.4);
-  p.shape([a, b, c, d], alpha("#F6E9CF", 0.72)); p.shape([d, c, down(c, 13), down(d, 13)], alpha("#F6E9CF", 0.55));
-  p.ctx.save(); p.ctx.transform(1, 0.5, 0, 1, L[0], L[1]); // the label follows the left side
-  p.round(5, 9, 24, 19, 1, "#FDFBF6"); p.serif("Arizone", 7, 15.6, 6.4); p.rect(7, 17.6, 20, 0.3, PLATE_INK); barcodeBars(p, 7, 19.6, 20, 6, PLATE_INK, 3); p.ctx.restore();
-  p.ctx.save(); p.ctx.transform(1, -0.5, 0, 1, B[0], B[1]);
-  [20.6, 26.6].forEach((x) => { p.line([[x, 31], [x, 24.4]], 1.1, pop, "butt"); p.shape([[x - 2, 25], [x, 21.6], [x + 2, 25]], pop); }); p.ctx.restore();
-  both(p, j, PLATE_INK);
+  p.at(50, 61, () => {
+    p.shadow(7, 1.4, 3.4, 0.3, () => p.round(-34, -44, 68, 88, 2.4, "#FDFBF6")); p.round(-34, -44, 68, 5, 2.4, g); p.rect(-34, -41.6, 68, 2.6, g);
+    p.mono("Payment request", -27, -30, { color: g }); sum(p, "2,400", -27.4, -12.6, 19, k); p.rect(-27, -6.4, 54, 0.35, alpha(k, 0.25));
+    ["Shop", "Accountant", "Admin"].forEach((t, i) => { const y = 1.4 + i * 13; if (i) p.rect(-21.9, y - 8.6, 0.6, 4.4, g); p.disc(-21.6, y, 4.6, i < 2 ? g : pop); tick(p, -21.8, y + 0.2, 4.2, "#fff", 1.1); p.sans(t, -13.4, y + 1.9, 5.4, { color: k }); p.round(19, y - 0.8, 8, 1.6, 0.8, alpha(k, 0.18)); });
+  }, -0.05);
+  p.at(66, 103, () => { p.ctx.globalAlpha = 0.95; p.round(-25, -7, 50, 14, 2, "#FDFBF6"); p.frame(-25, -7, 50, 14, 2, 1.5, pop); p.sans("APPROVED", 0, 2.6, 7.4, { color: pop, align: "center", ls: 0.03 }); }, -0.1);
+  both(p, j, k);
+};
+
+/** What comes in and what goes out, as wide as the sums. */
+const flow: Draw = (p, j) => {
+  const { k, p: pop } = j.c, inn = pale(j.c.g) ? j.c.g : j.c.s, top = 34, X = [26, 45, 55, 74];
+  const band = (x0: number, y0: number, x1: number, y1: number, h: number, c: Fill) => p.shape((q) => { const m = (x0 + x1) / 2, a = x0 === X[0] ? 0 : x0, b = x1 === X[3] ? 100 : x1; q.moveTo(a, y0); q.lineTo(x0, y0); q.bezierCurveTo(m, y0, m, y1, x1, y1); q.lineTo(b, y1); q.lineTo(b, y1 + h); q.lineTo(x1, y1 + h); q.bezierCurveTo(m, y1 + h, m, y0 + h, x0, y0 + h); q.lineTo(a, y0 + h); q.closePath(); }, c);
+  ground(p, k);
+  const into: [string, number, number][] = [["Collections", 17, 28], ["Bank loans", 55, 12], ["Short-term", 82, 18]], out: [string, number, number][] = [["Suppliers", 16, 21], ["Cheques", 47, 16], ["Requests", 72, 11], ["Repaid", 95, 10]];
+  let at = top; into.forEach(([t, y, h], i) => { band(X[0], y, X[1], at, h, [inn, dark(inn, 0.22), light(inn, 0.35)][i]); p.sans(t, 5, y + h / 2 + 1.4, 4, { color: k }); at += h; });
+  at = top; out.forEach(([t, y, h], i) => { const c = [pop, light(pop, 0.3), dark(pop, 0.2), light(pop, 0.55)][i]; band(X[2], at, X[3], y, h, c); p.sans(t, 95, y + h / 2 + 1.4, 4, { color: pale(c) ? k : PAPER, align: "right" }); at += h; });
+  p.rect(X[1], top, X[2] - X[1], at - top, PAPER); dirham(p, 46, 66.4, 7, k);
+  both(p, j, PAPER);
+};
+
+/* ---------------------------------------------------------------- launcher */
+
+const apps: Draw = (p, j) => {
+  const { g, k, p: pop, s } = j.c, blue = "#3D55F0", cream = "#FCF4DE";
+  ground(p, k);
+  const tile = (x: number, y: number, w: number, h: number, bg: string, name: string, draw: () => void) => { p.clip((c) => c.roundRect(x, y, w, h, 4), () => { p.rect(x, y, w, h, bg); draw(); }); p.sans(name, x + 4, y + h - 4, 4.4, { color: on(bg) }); };
+  tile(6, 15, 88, 30, pop, "HRM", () => { [[56, blue], [84, blue], [70, g]].forEach(([x, c], i) => { p.disc(x as number, i === 2 ? 26 : 27.4, i === 2 ? 5.4 : 4.4, c as string); p.disc(x as number, i === 2 ? 46 : 45, i === 2 ? 13 : 10.6, c as string); }); });
+  tile(6, 48, 42.5, 29, cream, "Cashflow", () => { arrow(p, 22, 60, 13, "#2A9D75", false, 3.4); arrow(p, 36, 60, 13, ACCENT, true, 3.4); });
+  tile(51.5, 48, 42.5, 29, blue, "Profit Tracker", () => { p.line([[56, 66], [65, 60], [72, 63], [80, 55], [89, 52.6]], 3, pop); p.disc(89, 52.6, 2.9, PAPER); });
+  tile(6, 80, 42.5, 29, blue, "QuoteFlow", () => { p.round(17, 84.4, 20, 26, 1.8, PAPER); [0, 3.4].forEach((d) => p.round(20.4, 88.4 + d, 13, 1.5, 0.75, alpha(k, 0.35))); p.disc(36.6, 95, 5, pop); tick(p, 36.4, 95.2, 4.8, k, 1.3); p.rect(6, 99.6, 42.5, 10, blue); });
+  tile(51.5, 80, 42.5, 29, cream, "MPS", () => { p.rect(69, 83.4, 16, 6, blue); p.round(64, 88, 26, 10.4, 2, k); p.rect(69, 94, 16, 9.6, "#fff"); p.rect(69, 94, 16, 1, pop); p.disc(86, 91, 1, "#7FD0A2"); });
+  both(p, j, s);
+};
+
+const cursor: Draw = (p, j) => {
+  const { g, k, p: pop } = j.c;
+  ground(p, pop);
+  p.shadow(4, 0.6, 2.2, 0.28, () => p.round(8, 25, 84, 38, 19, g)); p.serif("Open", 50, 52.4, 29, { color: pop, align: "center" });
+  p.at(60, 59, () => {
+    const tip = (c: CanvasRenderingContext2D) => { [[0, 0], [0, 38], [9, 29.6], [15.4, 44.4], [22.4, 41.4], [16, 27], [28, 26.6]].forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); };
+    p.shadow(4, 1.4, 2.4, 0.42, () => p.line(tip, 5.4, "#fff")); p.shape(tip, k);
+  }, -0.06);
+  both(p, j, k);
+};
+
+/** Five live figures, one ring per app. */
+const dials: Draw = (p, j) => {
+  const { g, k, p: pop, s } = j.c, x = 50, y = 61, from = -Math.PI / 2;
+  ground(p, s);
+  [[40, 0.8, g], [32.4, 0.62, pop], [24.8, 0.9, "#37B78A"], [17.2, 0.48, ACCENT], [9.6, 0.72, "#5F7BF5"]].forEach(([r, v, c]) => { p.line((q) => q.arc(x, y, r as number, 0, 7), 5.4, alpha(k, 0.08)); p.line((q) => q.arc(x, y, r as number, from, from + Math.PI * 2 * (v as number)), 5.4, c as string); });
+  both(p, j, k);
 };
 
 /* --------------------------------------------------------------- workplace */
@@ -124,39 +177,6 @@ const calendar: Draw = (p, j) => {
   p.round(X(1) - 5.4, Y(2) - 5.4, 13 * 3 + 10.8, 10.8, 5.4, "#F2C230"); p.ring(X(5), Y(1), 5.4, 0.9, ACCENT);
   for (let d = 0; d < 31; d++) { const at = d + 2, w = Math.floor(at / 7), x = X(at % 7), away = w === 2 && at % 7 >= 1 && at % 7 <= 4; p.code(String(d + 1), x, Y(w) + 1.3, 3.7, { align: "center", color: away ? PLATE_INK : alpha(PAPER, at % 7 > 4 ? 0.42 : 0.9) }); }
   both(p, j, pop);
-};
-
-const clock: Draw = (p, j) => {
-  const { k, s } = j.c, x = 50, y = 62;
-  ground(p, PAPER);
-  p.shadow(6, 1, 3, 0.32, () => p.disc(x, y, 43, k)); p.disc(x, y, 39.6, "#FDFBF6");
-  p.shape((c) => { c.moveTo(x, y); c.arc(x, y, 35, Math.PI, Math.PI * 1.5); }, alpha(s, 0.16));
-  for (let i = 0; i < 60; i++) { const a = (i / 60) * Math.PI * 2, r = i % 5 ? 36.4 : 33; p.line([[x + Math.cos(a) * r, y + Math.sin(a) * r], [x + Math.cos(a) * 38, y + Math.sin(a) * 38]], i % 5 ? 0.5 : 1.3, k, "butt"); }
-  p.line([[x + 5, y], [x - 21, y]], 3.4, k); p.line([[x, y + 7], [x, y - 31]], 2.2, k); p.line([[x - 4.6, y + 8], [x + 17, y - 29.4]], 0.7, ACCENT); p.disc(x, y, 2.6, ACCENT);
-  both(p, j, PLATE_INK);
-};
-
-const kanban: Draw = (p, j) => {
-  const { g, k, p: pop } = j.c, col = dark(g, 0.1), white = "#FBF9FF";
-  ground(p, g);
-  const stacks: [string, [number, string, number][]][] = [["To do", [[19, white, 0], [26, white, 1], [15, white, 0]]], ["Doing", [[27, k, 1]]], ["Done", [[15, white, 0], [22, white, 0], [18, k, 1], [15, white, 0]]]];
-  stacks.forEach(([label, cards], i) => {
-    const x = 6 + i * 30; p.round(x, 16, 28, 94, 3, col); p.mono(label, x + 3, 22.4, { color: k }); let y = 26;
-    cards.forEach(([h, c, dot]) => { p.round(x + 2.4, y, 23.2, h, 2, c); lines(p, x + 5, y + 4, h > 20 ? [15, 11, 13] : [14, 9], alpha(on(c), 0.42), 3.2); if (dot) p.disc(x + 21.4, y + h - 4, 2.1, pop); y += h + 2.6; });
-  });
-  p.at(51, 77, () => { p.shadow(6, 1.4, 3.4, 0.4, () => p.round(-14.5, -13, 29, 26, 2.6, pop)); lines(p, -10.5, -8, [17, 12, 15], alpha(PLATE_INK, 0.55), 3.6, 1.5); p.disc(9, 7.6, 2.6, k); }, -0.13);
-  p.shape([[60, 84], [60, 95.6], [63, 92.8], [65.2, 97.6], [67.4, 96.6], [65.2, 92], [69.2, 91.6]], PLATE_INK); // the hand that moves it
-  both(p, j, k);
-};
-
-const timeline: Draw = (p, j) => {
-  const { g, k, p: pop } = j.c;
-  ground(p, k);
-  for (let i = 0; i < 7; i++) p.rect(6 + (i * 88) / 6, 18, 0.25, 90, alpha(PAPER, 0.18));
-  const rows: [number, number, string][] = [[6, 34, g], [20, 30, PAPER], [35, 22, g], [30, 46, pop], [50, 26, g], [58, 36, PAPER], [70, 24, g]];
-  rows.forEach(([x, w, c], i) => { p.round(x, 23 + i * 12.2, w, 8.6, 4.3, c); p.disc(x + 4.3, 27.3 + i * 12.2, 2.3, k); });
-  p.rect(63.4, 16, 0.7, 92, ACCENT); p.disc(63.75, 16, 2.2, ACCENT);
-  both(p, j, PAPER);
 };
 
 const barcode: Draw = (p, j) => {
@@ -194,30 +214,43 @@ const stripes: Draw = (p, j) => {
 
 /* --------------------------------------------------------------------- crm */
 
-const trio: Draw = (p, j) => {
-  const { g, k } = j.c;
-  ground(p, g);
-  p.serif("Omnisell", 6, 40, p.fit("Omnisell", 88), { color: k }); p.rect(6, 45.6, 88, 0.35, k);
-  p.serif("M&G", 6, 76.6, 37, { color: PAPER }); p.mono("Three apps,", 94, 57, { color: k, align: "right" }); p.mono("one suite", 94, 60.6, { color: k, align: "right" }); p.rect(6, 81, 88, 0.35, k);
-  p.serif("Fasttrack", 6, 104.6, p.fit("Fasttrack", 88, { italic: true }), { color: k, italic: true });
-  corners(p, j, k); p.mono(j.e.short, 6, 119, { color: k }); p.mono("Lead management", 94, 119, { color: k, align: "right" });
-};
-
 const funnel: Draw = (p, j) => {
-  const { g, s } = j.c;
+  const { g, s } = j.c, stages: [string, number][] = [["Lead", 88], ["Opportunity", 74], ["Quotation", 60], ["Order", 46], ["Invoice", 32]], last = stages.length - 1;
   ground(p, p.linear(0, 0, 0, 125, light(s, 0.05), dark(s, 0.2)));
-  [["New", 88], ["Assigned", 68], ["Follow-up", 48], ["Won", 28]].forEach(([t, w], i) => { const y = 18 + i * 19.4, c = blend(PAPER, g, i / 3), W = w as number; p.shape((x) => { x.moveTo(50 - W / 2, y); x.lineTo(50 + W / 2, y); x.lineTo(50 + W / 2 - 8.6, y + 16.4); x.lineTo(50 - W / 2 + 8.6, y + 16.4); }, c); p.sans(t as string, 50, y + 10.4, 5.4, { align: "center", color: PLATE_INK }); });
-  p.disc(50, 103.4, 7, PAPER); p.line([[46.8, 103.6], [49.2, 106.2], [53.6, 100.8]], 1.5, dark(g, 0.12));
+  stages.forEach(([t, w], i) => { const y = 16 + i * 16.2, c = blend(PAPER, g, i / last); p.shape([[50 - w / 2, y], [50 + w / 2, y], [50 + w / 2 - 6, y + 14], [50 - w / 2 + 6, y + 14]], c); p.sans(t, 50, y + 8.9, 5.2, { align: "center", color: on(c) }); });
+  p.disc(50, 105.4, 6.4, PAPER); tick(p, 49.8, 105.6, 6.2, dark(g, 0.12), 1.5);
   both(p, j, PAPER);
 };
 
-const alerts: Draw = (p, j) => {
-  const { g, k } = j.c;
-  ground(p, k); p.disc(50, 34, 34, blend(k, g, 0.16));
-  p.shape((c) => { c.moveTo(33, 46); c.quadraticCurveTo(37, 41, 37, 32); c.bezierCurveTo(37, 14, 63, 14, 63, 32); c.quadraticCurveTo(63, 41, 67, 46); c.closePath(); }, g); p.round(32, 44.4, 36, 4, 2, g); p.disc(50, 51.6, 3.6, g); p.disc(50, 17.4, 2.6, g);
-  p.disc(65, 24, 7.6, PAPER); p.serif("3", 65, 27.6, 10.6, { align: "center", color: PLATE_INK });
-  [3, 2, 1, 0].forEach((i) => { const w = 86 - i * 9, y = 87 - i * 8.4, c = blend(PAPER, k, i * 0.22); p.shadow(4, 0, 1.4, 0.36, () => p.round(50 - w / 2, y, w, 21, 5, c)); });
-  p.round(12, 91.4, 12.4, 12.4, 3.4, g); p.serif("M", 18.2, 100.6, 8.4, { align: "center", color: PAPER }); p.sans("New lead assigned", 28.4, 96.8, 4.8, { color: PLATE_INK }); lines(p, 28.4, 99.8, [40], alpha(PLATE_INK, 0.28), 3, 1.7); p.sans("now", 88, 96.6, 3.4, { color: "#8A8478", align: "right" });
+/** A day in the field: the visits on the map, and where the seller is now. */
+const visits: Draw = (p, j) => {
+  const { g, k, p: road } = j.c;
+  ground(p, "#E3DCCB");
+  p.at(50, 62, () => {
+    p.rect(-14, -48, 29, 24, "#C5D0B2"); p.rect(20, 14, 60, 20, "#C5D0B2"); p.shape((c) => { c.moveTo(-90, 20); c.bezierCurveTo(-50, 14, -44, 44, -8, 46); c.bezierCurveTo(20, 48, 30, 66, 40, 90); c.lineTo(-90, 90); }, "#BCD0DA");
+    [[-46, 3], [-17, 5], [17.4, 3], [45, 5]].forEach(([x, w]) => p.rect(x, -90, w, 180, road)); [[-52, 3], [-22, 5], [10, 3], [36, 4]].forEach(([y, w]) => p.rect(-90, y, 180, w, road)); p.line([[-70, 66], [70, -58]], 4, road);
+  }, -0.24);
+  const way = (c: CanvasRenderingContext2D) => { c.moveTo(21, 95); c.bezierCurveTo(30, 82, 18, 70, 38, 66); c.bezierCurveTo(58, 62, 52, 84, 70, 76); c.bezierCurveTo(86, 68, 66, 58, 74, 47); };
+  p.line(way, 4.2, PAPER); p.ctx.save(); p.ctx.setLineDash([0.1, 4.2]); p.line(way, 2.2, k); p.ctx.restore();
+  p.shadow(3, 0.6, 1.4, 0.34, () => { drop(p, 38, 66, 15, g); drop(p, 74, 47, 21, g); }); p.disc(38, 53, 3, PAPER); p.disc(74, 28.8, 4.2, PAPER);
+  p.disc(70, 76, 10, alpha(k, 0.12)); p.disc(70, 76, 4.4, PAPER); p.disc(70, 76, 3, k); p.disc(21, 95, 3.4, PAPER); p.disc(21, 95, 2, k);
+  p.shadow(4, 0.4, 1.6, 0.28, () => p.round(36, 91, 52, 13.4, 6.7, PAPER)); p.disc(43.6, 97.7, 3.6, "#2A9D62"); tick(p, 43.4, 97.9, 3.6, "#fff", 0.9); p.sans("Checked in 10:24", 49.4, 99.4, 4.4, { color: k });
+  p.rect(0, 0, 100, 13.6, PAPER); p.rect(0, 111.6, 100, 14, PAPER); both(p, j, k);
+};
+
+/** A business card becomes a lead: the app has found the name, the number and the address. */
+const cardscan: Draw = (p, j) => {
+  const { g, k, s } = j.c, mark = "#F2C230";
+  ground(p, p.radial(50, 60, 8, 90, light(s, 0.12), s, dark(s, 0.4)));
+  p.at(50, 61, () => {
+    p.shadow(7, 1.4, 3.6, 0.5, () => p.round(-37, -23, 74, 46, 1.6, "#FDFBF6")); p.clip((c) => c.roundRect(-37, -23, 74, 46, 1.6), () => { p.disc(37, 23, 21, g); p.disc(37, 23, 11, "#FDFBF6"); });
+    const next = p.measure("Your next ", 9, "serif"), name = next + p.measure("customer", 9, "serif", { italic: true });
+    p.serif("Your next", -30, -9, 9, { color: k }); p.serif("customer", -30 + next, -9, 9, { color: k, italic: true });
+    [["T", 5, 22], ["E", 14, 28]].forEach(([t, y, w]) => { p.sans(t as string, -30, y as number, 3.8, { color: g }); p.round(-25.2, (y as number) - 2.4, w as number, 2.2, 1.1, alpha(k, 0.55)); });
+    [[-17.4, name + 4, 11.6], [0.2, 31, 6.8], [9.2, 37, 6.8]].forEach(([y, w, h]) => { p.round(-32.4, y, w, h, 1, alpha(mark, 0.3)); p.frame(-32.4, y, w, h, 1, 0.6, mark); });
+  }, -0.07);
+  [[7, 27, 1, 1], [93, 27, -1, 1], [7, 95, 1, -1], [93, 95, -1, -1]].forEach(([x, y, a, b]) => p.line([[x, y + 10 * b], [x, y], [x + 10 * a, y]], 1.7, PAPER));
+  p.rect(7, 74, 86, 7, p.linear(0, 74, 0, 81, alpha(g, 0), alpha(g, 0.5), alpha(g, 0))); p.rect(7, 77, 86, 0.9, light(g, 0.25));
   both(p, j, PAPER);
 };
 
@@ -291,29 +324,6 @@ const wordmark: Draw = (p, j) => {
   foot(p, j, PAPER);
 };
 
-const venn: Draw = (p, j) => {
-  const { g, s } = j.c;
-  ground(p, PAPER);
-  p.mode("multiply", () => { p.disc(50, 43, 27, "#F2B8B0"); p.disc(35, 69, 27, s); p.disc(65, 69, 27, "#F2C230"); });
-  p.disc(50, 60, 6.4, g); p.line([[47, 60.2], [49.3, 62.6], [53.4, 57.6]], 1.4, "#fff");
-  p.serif("Companies", 50, 36, 9.4, { align: "center" }); p.serif("Students", 27, 78, 9.4, { align: "center", italic: true }); p.serif("Admins", 73.6, 78, 9.4, { align: "center" });
-  both(p, j, PLATE_INK);
-};
-
-const pass: Draw = (p, j) => {
-  const { g, k, s } = j.c;
-  backdrop(p, s);
-  p.at(50, 61, () => {
-    const outline = (c: CanvasRenderingContext2D) => { c.moveTo(-42, -25); c.lineTo(16, -25); c.arc(19, -25, 3, Math.PI, 0, true); c.lineTo(42, -25); c.lineTo(42, 25); c.lineTo(22, 25); c.arc(19, 25, 3, 0, Math.PI, true); c.lineTo(-42, 25); c.closePath(); };
-    p.shadow(7, 1.2, 3.2, 0.36, () => p.shape(outline, "#FDFBF6"));
-    p.rect(-42, -25, 5, 50, g); for (let i = 0; i < 12; i++) p.rect(18.8, -20 + i * 3.5, 0.5, 1.8, "#B9B2A3");
-    p.mono("Student pass", -32, -16.6, { color: g }); p.serif("Placement", -32.6, -0.6, 13.4, { color: k }); p.serif("Assistance", -32.6, 10.4, 13.4, { color: k, italic: true }); p.mono("Job postings", -32, 19, { color: "#8A8478", size: 2 });
-    p.serif(j.no.replace("No. ", ""), 30.6, 2.6, 17, { color: g, align: "center" }); barcodeBars(p, 23.6, 8.6, 14, 10, k, 9, 0.32);
-  }, -0.14);
-  p.at(72, 92, () => { p.ctx.globalAlpha = 0.9; p.frame(-17, -6.6, 34, 13.2, 2, 1.2, ACCENT); p.sans("APPLIED", 0, 2.5, 7, { color: ACCENT, align: "center", ls: 0.04 }); }, 0.12);
-  both(p, j, k);
-};
-
 const heart: Draw = (p, j) => {
   const { g, p: pop } = j.c;
   ground(p, g);
@@ -376,6 +386,51 @@ const frames: Draw = (p, j) => {
   corners(p, j, g); p.mono("Figma", 6, 119, { color: g }); p.mono("UI/UX principles", 94, 119, { color: g, align: "right" });
 };
 
+/* -------------------------------------------------------------- full stack */
+
+const markup: Draw = (p, j) => {
+  const { g, k } = j.c, dim = alpha(k, 0.45), word = "#8E3B78", tagc = "#2B4FC2", text = "#1D7A58", plain = alpha(k, 0.82);
+  ground(p, p.linear(0, 0, 0, 125, light(g, 0.3), g));
+  [ACCENT, "#E9B949", "#6FAE86"].forEach((c, i) => p.disc(8 + i * 5.4, 17.6, 1.5, c)); p.code("portal.tsx", 94, 18.7, 2.9, { color: dim, align: "right" });
+  const rows: [string, string][][] = [
+    [["export function ", word], ["Portal", tagc], ["() {", plain]], [["  const ", word], ["{ staff } = ", plain], ["useStaff", tagc], ["()", plain]], [], [["  return ", word], ["(", plain]],
+    [["    <", dim], ["Page ", tagc], ["title=", plain], ['"HRM"', text], [">", dim]], [["      <", dim], ["Table ", tagc], ["rows={staff}", plain], [" />", dim]], [["      <", dim], ["Export ", tagc], ["as=", plain], ['"pdf"', text], [" />", dim]], [["    </", dim], ["Page", tagc], [">", dim]], [["  )", plain]], [["}", plain]],
+  ];
+  rows.forEach((row, r) => { let x = 6.6; const y = 29 + r * 6.5; if (r === 5) p.rect(0, y - 4.6, 100, 6.5, alpha("#ffffff", 0.5)); row.forEach(([t, c]) => { p.code(t, x, y, 4.35, { color: c }); x += p.measure(t, 4.35, "code"); }); });
+  p.serif("React", 5.6, 111.4, 13.4, { color: k }); p.serif("& TypeScript", 5.8 + p.measure("React ", 13.4, "serif"), 111.4, 13.4, { color: tagc, italic: true });
+  corners(p, j, k); p.mono("Web portals", 6, 119.6, { color: alpha(k, 0.6) });
+};
+
+/** One API between the app, the portal and the data. */
+const hub: Draw = (p, j) => {
+  const { g, k, p: pop } = j.c, wire = (points: (c: CanvasRenderingContext2D) => void, c: string) => p.line(points, 2.6, c, "butt");
+  ground(p, k); for (let y = 8; y < 125; y += 6) for (let x = 5; x < 100; x += 6) p.disc(x, y, 0.3, alpha(g, 0.16));
+  wire((c) => { c.moveTo(24, 46); c.lineTo(24, 54); c.arcTo(24, 62, 32, 62, 8); c.lineTo(50, 62); }, g); wire((c) => { c.moveTo(75, 42); c.lineTo(75, 54); c.arcTo(75, 62, 67, 62, 8); c.lineTo(50, 62); }, g); wire((c) => { c.moveTo(50, 62); c.lineTo(50, 92); }, g);
+  [[24, 53], [75, 50.6]].forEach(([x, y]) => { p.disc(x, y, 2.6, k); p.disc(x, y, 1.9, ACCENT); });
+  p.round(14.6, 17, 18.8, 31, 3.4, PAPER); p.round(16.4, 20.4, 15.2, 24.2, 1.6, k); p.round(21, 18.1, 6, 1.1, 0.5, k); p.round(18.6, 23.4, 10.8, 7, 1.2, pop); [33, 36.4, 39.8].forEach((y) => p.round(18.6, y, 10.8, 1.8, 0.9, alpha(g, 0.5))); // the app
+  p.round(55, 19, 40, 26, 2.4, PAPER); p.rect(57, 24, 36, 19, k); [58.4, 60.8, 63.2].forEach((x) => p.disc(x, 21.6, 0.7, alpha(k, 0.5))); p.rect(57, 24, 8.6, 19, alpha(g, 0.3)); p.round(68, 26.8, 22, 3, 1, pop); [32.4, 35.8, 39.2].forEach((y) => p.round(68, y, 22, 1.7, 0.8, alpha(g, 0.5))); // the portal
+  p.shadow(7, 0, 2, 0.5, () => p.round(34, 49, 32, 26, 6, pop)); p.serif("API", 50, 68.6, 19, { color: k, align: "center" });
+  [104, 98, 92].forEach((y, i) => { p.shape((c) => { c.ellipse(50, y, 17, 4, 0, 0, Math.PI); c.lineTo(33, y - 4.6); c.ellipse(50, y - 4.6, 17, 4, 0, Math.PI, 0, true); }, i % 2 ? g : PAPER); p.shape((c) => c.ellipse(50, y - 4.6, 17, 4, 0, 0, 7), i === 2 ? "#ffffff" : dark(g, 0.28)); }); // the data
+  corners(p, j, PAPER); p.mono("Node.js & Express", 6, 119, { color: PAPER }); p.mono("Shared back end", 94, 119, { color: PAPER, align: "right" });
+};
+
+const database: Draw = (p, j) => {
+  const { g, k, p: pop } = j.c, rx = 34, ry = 9.6, h = 19;
+  backdrop(p, pop); p.ctx.save(); p.ctx.translate(52, 105); p.ctx.scale(1, 0.26); p.disc(0, 0, 44, p.radial(0, 0, 8, 44, "rgba(0,0,0,.4)", "rgba(0,0,0,0)")); p.ctx.restore();
+  const drum = (x: number, y: number, side: string, top: string, name: string) => { p.shape((c) => { c.ellipse(x, y + h, rx, ry, 0, 0, Math.PI); c.lineTo(x - rx, y); c.ellipse(x, y, rx, ry, 0, Math.PI, 0, true); }, p.linear(x - rx, 0, x + rx, 0, light(side, 0.1), side, dark(side, 0.22))); p.shape((c) => c.ellipse(x, y, rx, ry, 0, 0, 7), top); p.serif(name, x, y + h * 0.5 + ry + 1.4, 10.6, { color: on(side), align: "center" }); p.disc(x + rx - 6.4, y + h * 0.5 + 6.6, 1.2, ACCENT); };
+  drum(50, 81, k, light(k, 0.16), "Redis"); drum(56, 56, PAPER, "#ffffff", "MongoDB"); drum(47, 31, "#2F4C8F", "#5673B8", "PostgreSQL"); p.shape((c) => c.ellipse(47, 31, rx * 0.62, ry * 0.62, 0, 0, 7), alpha(g, 0.4));
+  corners(p, j, k); p.mono("Databases", 6, 119, { color: k }); p.mono("Prisma", 94, 119, { color: k, align: "right" });
+};
+
+/** Every push is built, tested and sent up. */
+const cloud: Draw = (p, j) => {
+  const { g, k, p: pop } = j.c, sky = "#7FB2E6", puff = (c: Fill, d = 0) => { [[29, 52, 13], [47, 41, 19], [68, 48, 15]].forEach(([x, y, r]) => p.disc(x, y + d, r, c)); p.round(16, 46 + d, 67, 19, 9.5, c); };
+  ground(p, p.linear(0, 0, 0, 125, sky, light(sky, 0.45)));
+  p.disc(76, 30, 12, pop); p.shadow(6, 0.8, 2.6, 0.22, () => p.round(16, 46, 67, 19, 9.5, "#fff")); puff("#fff");
+  [[31, "Build", g], [50, "Test", g], [69, "Deploy", pop]].forEach(([x, t, c], i) => { const X = x as number, y0 = 106 - i * 4, y1 = [82, 76, 58][i]; p.line([[X, y0], [X, y1]], 5.6, i === 2 ? k : "#fff"); if (i < 2) { p.disc(X, y1, 5.4, "#fff"); tick(p, X - 0.2, y1 + 0.2, 5, "#2A9D62", 1.3); } else p.line([[X - 7, y1 + 6.4], [X, y1 - 0.8], [X + 7, y1 + 6.4]], 5.2, k); p.at(X + 1.3, y0 - 0.6, () => p.sans(t as string, 0, 0, 3.7, { color: i === 2 ? (c as string) : k }), -Math.PI / 2); });
+  corners(p, j, k); p.mono("AWS", 6, 119, { color: k }); p.mono("CI/CD, GitHub Actions", 94, 119, { color: k, align: "right" });
+};
+
 /* ------------------------------------------------------------------- about */
 
 const letter: Draw = (p, j) => {
@@ -402,7 +457,7 @@ const glasses: Draw = (p, j) => {
 
 const tag: Draw = (p, j) => {
   ground(p, j.c.k); p.glyph("</>", 50, 60, 88, 60, { color: j.c.g });
-  corners(p, j, PAPER); p.mono("Flutter", 6, 119, { color: PAPER }); p.mono("Dart", 94, 119, { color: PAPER, align: "right" });
+  corners(p, j, PAPER); p.mono("Mobile", 6, 119, { color: PAPER }); p.mono("Web", 94, 119, { color: PAPER, align: "right" });
 };
 
 const portrait: Draw = (p, j) => {
@@ -414,6 +469,7 @@ const portrait: Draw = (p, j) => {
 };
 
 export const TEMPLATES: Record<Template, Draw> = {
-  phone, cmyk, receipt, halftone, upright, rings, box, badge, calendar, clock, trio, funnel, alerts, kanban, letter, timeline, arches, chat, bars, barcode,
-  shelf, stripes, cards, line, wordmark, venn, pass, heart, posts, code, api, branches, frames, portrait, glasses, tag,
+  phone, browser, coin, approvals, flow, badge, calendar, funnel, visits, cardscan, apps, cursor, dials, cmyk, finder, pin,
+  arches, chat, bars, barcode, shelf, stripes, cards, line, wordmark, heart, posts,
+  code, api, branches, frames, markup, hub, database, cloud, portrait, glasses, letter, tag,
 };
